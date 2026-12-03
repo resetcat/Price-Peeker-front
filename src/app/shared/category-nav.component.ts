@@ -19,7 +19,7 @@ import { CategoryService } from '../services/category.service';
 import { ProductsService } from '../services/products.service';
 
 const SALE_CATEGORY = 'Akcijas';
-const PINNED_CATEGORIES = [SALE_CATEGORY, 'Alkohols'];
+const PINNED_CATEGORIES = [SALE_CATEGORY];
 
 /** Category list used in the desktop sidebar and the mobile drawer. */
 @Component({
@@ -55,6 +55,10 @@ export class CategoryNavComponent implements OnInit {
         next: ([categories, type]) => {
           this.shopType = type;
           this.categories = this.reorderCategories(this.forShopType(categories, type));
+          // A store type with a single group (Alkohols) shows it opened.
+          if (this.categories.length === 1) {
+            this.expanded.add(this.categories[0].id);
+          }
           this.loading = false;
         },
         error: (error) => {
@@ -94,15 +98,15 @@ export class CategoryNavComponent implements OnInit {
   }
 
   /**
-   * Pharmacy categories show only when pharmacies are picked; the others show
-   * for groceries and alcohol, as before. Each category lists its shops.
+   * Each store type has its own categories: a category shows when one of its
+   * shops is of the picked type (groceries, alcohol or pharmacies). Categories
+   * without shop info count as groceries.
    */
   private forShopType(categories: ParentCategoryDTO[], type: ShopTypeId): ParentCategoryDTO[] {
-    const pharmacies = type === 'pharmacy';
     const fits = (category: CategoryDTO) =>
       category.shops?.length
-        ? category.shops.some((id) => (getShop(id).type === 'pharmacy') === pharmacies)
-        : !pharmacies;
+        ? category.shops.some((id) => getShop(id).type === type)
+        : type === SHOP_TYPES[0].id;
     return categories
       .map((parent) => ({ ...parent, categories: (parent.categories ?? []).filter(fits) }))
       .filter((parent) => parent.categories.length > 0);

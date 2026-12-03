@@ -35,7 +35,9 @@ export const SHOPS: ShopInfo[] = [
   { id: 1, name: 'R-shop', type: 'grocery', color: '#b70f15', loyaltyCard: 'R' },
   { id: 2, name: 'M-shop', type: 'grocery', color: '#1b458f', loyaltyCard: 'M' },
   { id: 10, name: 'S&V-shop', type: 'spirit', color: '#e53011' },
-  { id: 11, name: 'LB-shop', type: 'spirit', color: '#f29300', ink: '#1a1206' },
+  // LB-shop (11) is switched off in the backend (DISABLED_SHOPS): lbveikali.lv
+  // now puts every visitor through a bot check. To bring it back, add here:
+  // { id: 11, name: 'LB-shop', type: 'spirit', color: '#f29300', ink: '#1a1206' },
   { id: 12, name: 'V-shop', type: 'spirit', color: '#862149' },
   { id: 13, name: 'AO-shop', type: 'spirit', color: '#990044' },
   { id: 14, name: 'SA-shop', type: 'spirit', color: '#c04c0c' },

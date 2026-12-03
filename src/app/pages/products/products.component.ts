@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { Subscription, first } from 'rxjs';
+import { ProductResultGroup } from 'src/app/models/product-match';
 import { ProductDto } from 'src/app/models/products.dto';
 import { SearchState } from 'src/app/models/search.dto';
 import { AuthService } from 'src/app/services/auth.service';
 import { ProductsService } from 'src/app/services/products.service';
 import { CategoryService } from 'src/app/services/category.service';
+import { ProductMatcherService } from 'src/app/services/product-matcher.service';
 import { ShopInfo, getShop, getShopIds } from 'src/app/config/shops.config';
 import {
   PARAM,
@@ -34,10 +36,16 @@ type SortOption =
     standalone: false
 })
 export class ProductsComponent implements OnInit, OnDestroy {
+  // Browsers that used grocery grouping already have this preference saved.
+  private static readonly GROUPING_STORAGE_KEY = 'groupGroceries';
+
   /** Results in the order the API returned them. */
   defaultProducts: ProductDto[] = [];
-  /** Results after sorting and filtering — what the grid shows. */
+  /** Offers after sorting and filtering. */
   products: ProductDto[] = [];
+  productGroups: ProductResultGroup[] = [];
+  groupMatchingProducts = this.storedProductGrouping();
+  matchedGroupCount = 0;
 
   searchState: SearchState = SearchState.Initial;
   searchStates = SearchState;
@@ -71,6 +79,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   constructor(
     private productService: ProductsService,
+    private productMatcher: ProductMatcherService,
     private authService: AuthService,
     private categoryService: CategoryService,
     private route: ActivatedRoute,
@@ -156,6 +165,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.updateParams({ [PARAM.deals]: this.discountOnly ? null : 1 });
   }
 
+  setProductGrouping(enabled: boolean): void {
+    this.groupMatchingProducts = enabled;
+    this.applyView();
+    try {
+      localStorage.setItem(ProductsComponent.GROUPING_STORAGE_KEY, String(enabled));
+    } catch {
+      // The current results already reflect the choice if storage is unavailable.
+      return;
+    }
+  }
+
+  get showProductGrouping(): boolean {
+    return this.shopsInResults.some((shop) => this.productMatcher.supportsShop(shop.id));
+  }
+
   /** "8 preces no 2 veikaliem" / "8 items from 2 shops" / "8 товаров в 2 магазинах" */
   get resultSummary(): string {
     const count = this.products.length;
@@ -170,6 +194,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   hideBrokenImage(event: Event) {
     (event.target as HTMLImageElement).style.visibility = 'hidden';
+  }
+
+  private storedProductGrouping(): boolean {
+    try {
+      return localStorage.getItem(ProductsComponent.GROUPING_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
   }
 
   /** Loads what the URL asks for, unless those results are already loaded. */
@@ -280,6 +312,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
       list = list.filter((p) => !!p.discountedPrice);
     }
     this.products = list;
+    this.productGroups = this.groupMatchingProducts && this.showProductGrouping
+      ? this.productMatcher.group(this.defaultProducts, list).map((group) => this.cheapestFirst(group))
+      : list.map((product) => ({ offers: [product], kind: 'product' }));
+    this.matchedGroupCount = this.productGroups.filter((group) => group.offers.length > 1).length;
   }
 
   private sortList(list: ProductDto[], value: SortOption): ProductDto[] {
@@ -301,6 +337,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
       default:
         return list;
     }
+  }
+
+  /** True for the first offer of a group when it costs less than the next one. */
+  isCheapestOffer(group: ProductResultGroup, offer: ProductDto): boolean {
+    const [first, second] = group.offers;
+    return offer === first && !!second && this.getEffectivePrice(first) < this.getEffectivePrice(second);
+  }
+
+  /** Within a group the cheapest offer comes first, so the card shows it on top. */
+  private cheapestFirst(group: ProductResultGroup): ProductResultGroup {
+    if (group.offers.length < 2) {
+      return group;
+    }
+    const offers = [...group.offers].sort((a, b) => this.getEffectivePrice(a) - this.getEffectivePrice(b));
+    return { ...group, offers };
   }
 
   private getEffectivePrice(p: ProductDto): number {

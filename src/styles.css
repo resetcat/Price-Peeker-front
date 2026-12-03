@@ -43,6 +43,12 @@
   .pp-price {
     @apply font-display font-bold tabular-nums;
   }
+  /* Cheapest offer in a group of matching products */
+  .pp-best-price {
+    @apply rounded-full px-2 font-extrabold;
+    background: var(--pp-best-bg);
+    color: var(--pp-best-ink);
+  }
   .pp-icon-btn {
     @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors;
   }

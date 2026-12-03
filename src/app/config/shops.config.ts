@@ -39,14 +39,18 @@ export const SHOPS: ShopInfo[] = [
   { id: 12, name: 'V-shop', type: 'spirit', color: '#862149' },
   { id: 13, name: 'AO-shop', type: 'spirit', color: '#990044' },
   { id: 14, name: 'SA-shop', type: 'spirit', color: '#c04c0c' },
-  // Pharmacies go here, e.g.:
-  // { id: 20, name: 'A-shop', type: 'pharmacy', color: '#00875a' },
+  // Pharmacies. Mēness aptieka and Euroaptieka card prices use the general
+  // "loyalty card only" label; BENU's card is the BENU card.
+  { id: 20, name: 'MA-shop', type: 'pharmacy', color: '#001242' },
+  { id: 21, name: 'B-shop', type: 'pharmacy', color: '#3b8003', loyaltyCard: 'BENU' },
+  { id: 22, name: 'IA-shop', type: 'pharmacy', color: '#2f8375' },
+  { id: 23, name: 'EA-shop', type: 'pharmacy', color: '#018542' },
 ];
 
 export const SHOP_TYPES: ShopType[] = [
   { id: 'grocery', labelKey: 'shopType.grocery', icon: 'basket' },
   { id: 'spirit', labelKey: 'shopType.spirit', icon: 'bottle' },
-  // { id: 'pharmacy', labelKey: 'shopType.pharmacy', icon: 'pill' },
+  { id: 'pharmacy', labelKey: 'shopType.pharmacy', icon: 'pill' },
 ];
 
 const FALLBACK_SHOP_COLOR = '#6e6175';

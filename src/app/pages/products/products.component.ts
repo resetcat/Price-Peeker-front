@@ -262,7 +262,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: categoryParams(categoryId, page),
+      queryParams: categoryParams(
+        categoryId,
+        page,
+        parseShopType(this.route.snapshot.queryParamMap.get(PARAM.type))
+      ),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

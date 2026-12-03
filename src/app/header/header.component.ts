@@ -71,7 +71,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   currentShopType: ShopTypeId = SHOP_TYPES[0].id;
   selectedShops: number[] = getShopIds(this.currentShopType);
   /** The search currently in the URL, if any. */
-  private activeQuery: string | null = null;
   private subscriptions = new Subscription();
 
   constructor(
@@ -97,11 +96,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         )
         .subscribe((params) => {
           const query = params.get(PARAM.query);
-          this.activeQuery = query?.trim() || null;
           if (query !== null) {
             this.searchQuery = query;
             this.applyShopType(parseShopType(params.get(PARAM.type)));
-          } else if (!params.has(PARAM.category)) {
+          } else if (params.has(PARAM.category)) {
+            // A category belongs to a store type (/?category=120&type=pharmacy).
+            this.applyShopType(parseShopType(params.get(PARAM.type)));
+          } else {
             this.searchQuery = '';
           }
         })
@@ -129,14 +130,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     return returnUrlParams(this.router.url);
   }
 
+  /** Picks the store type for the next search; the results stay until then. */
   selectShopType(type: ShopTypeId) {
     this.applyShopType(type);
-    // Results are showing: run the same search in the newly picked store type.
-    if (this.activeQuery) {
-      this.router.navigate(['/'], {
-        queryParams: searchParams(this.activeQuery, type),
-      });
-    }
   }
 
   getProducts(input?: HTMLInputElement) {
@@ -266,5 +262,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   private applyShopType(type: ShopTypeId) {
     this.currentShopType = type;
     this.selectedShops = getShopIds(type);
+    if (this.productService.shopType.value !== type) {
+      this.productService.shopType.next(type);
+    }
   }
 }

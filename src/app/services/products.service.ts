@@ -5,6 +5,7 @@ import { BehaviorSubject, catchError, Observable, Subscription } from 'rxjs';
 import { ProductDto } from '../models/products.dto';
 import { NutritionDto } from '../models/nutrition.dto';
 import { environment } from 'src/environments/environment';
+import { SHOP_TYPES, ShopTypeId } from '../config/shops.config';
 
 /** What the current result list is: a search query or a category. */
 export interface ResultContext {
@@ -24,6 +25,8 @@ export class ProductsService {
   private errorSource = new BehaviorSubject<any>(null);
   error$ = this.errorSource.asObservable();
   categoryId = new BehaviorSubject<any>(null);
+  /** The store type picked in the header; the category list follows it. */
+  shopType = new BehaviorSubject<ShopTypeId>(SHOP_TYPES[0].id);
   resultContext = new BehaviorSubject<ResultContext | null>(null);
   /**
    * Which URL state the current results belong to (set by the results page),

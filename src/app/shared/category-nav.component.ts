@@ -1,7 +1,18 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { first } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { categoryParams } from '../config/search-params';
+import { getShop, SHOP_TYPES, ShopTypeId } from '../config/shops.config';
 import { LanguageService } from '../i18n/language.service';
 import { CategoryDTO, ParentCategoryDTO } from '../models/category.dto';
 import { CategoryService } from '../services/category.service';
@@ -26,6 +37,8 @@ export class CategoryNavComponent implements OnInit {
   error = false;
   activeId$ = this.productService.categoryId.asObservable();
   private expanded = new Set<number>();
+  private shopType: ShopTypeId = SHOP_TYPES[0].id;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private categoryService: CategoryService,
@@ -35,12 +48,13 @@ export class CategoryNavComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.categoryService
-      .getAllCategories()
-      .pipe(first())
+    // The list follows the store type picked in the header.
+    combineLatest([this.categoryService.getAllCategories(), this.productService.shopType])
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (categories) => {
-          this.categories = this.reorderCategories(categories);
+        next: ([categories, type]) => {
+          this.shopType = type;
+          this.categories = this.reorderCategories(this.forShopType(categories, type));
           this.loading = false;
         },
         error: (error) => {
@@ -73,8 +87,25 @@ export class CategoryNavComponent implements OnInit {
 
   select(category: CategoryDTO) {
     // The results page loads it from the URL (/?category=12).
-    this.router.navigate(['/'], { queryParams: categoryParams(category.id) });
+    this.router.navigate(['/'], {
+      queryParams: categoryParams(category.id, 1, this.shopType),
+    });
     this.selected.emit(category.id);
+  }
+
+  /**
+   * Pharmacy categories show only when pharmacies are picked; the others show
+   * for groceries and alcohol, as before. Each category lists its shops.
+   */
+  private forShopType(categories: ParentCategoryDTO[], type: ShopTypeId): ParentCategoryDTO[] {
+    const pharmacies = type === 'pharmacy';
+    const fits = (category: CategoryDTO) =>
+      category.shops?.length
+        ? category.shops.some((id) => (getShop(id).type === 'pharmacy') === pharmacies)
+        : !pharmacies;
+    return categories
+      .map((parent) => ({ ...parent, categories: (parent.categories ?? []).filter(fits) }))
+      .filter((parent) => parent.categories.length > 0);
   }
 
   private reorderCategories(categories: ParentCategoryDTO[]): ParentCategoryDTO[] {

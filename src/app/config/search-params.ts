@@ -7,6 +7,7 @@ import { SHOP_TYPES, ShopTypeId } from './shops.config';
  *
  *   /?q=selerijas&type=grocery&sort=priceAsc&shop=1&deals=1
  *   /?category=12&page=2
+ *   /?category=120&type=pharmacy
  */
 export const PARAM = {
   query: 'q',
@@ -28,10 +29,20 @@ export function searchParams(query: string, type: ShopTypeId): Params {
   return { [PARAM.query]: query, [PARAM.type]: type };
 }
 
-export function categoryParams(id: number, page: number = 1): Params {
-  return page > 1
-    ? { [PARAM.category]: id, [PARAM.page]: page }
-    : { [PARAM.category]: id };
+/**
+ * A category's results. Categories of the first store type keep their short
+ * links; other types are named, so a reload shows the right categories.
+ */
+export function categoryParams(
+  id: number,
+  page: number = 1,
+  type: ShopTypeId = SHOP_TYPES[0].id
+): Params {
+  return {
+    [PARAM.category]: id,
+    ...(page > 1 ? { [PARAM.page]: page } : {}),
+    ...(type !== SHOP_TYPES[0].id ? { [PARAM.type]: type } : {}),
+  };
 }
 
 /** Where to go after logging in; only paths inside this app are allowed. */

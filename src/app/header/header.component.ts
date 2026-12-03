@@ -72,6 +72,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedShops: number[] = getShopIds(this.currentShopType);
   /** The search currently in the URL, if any. */
   private subscriptions = new Subscription();
+  /** The search or category the URL showed last time (see ngOnInit). */
+  private lastResultKey: string | null = null;
 
   constructor(
     private productService: ProductsService,
@@ -96,12 +98,30 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         )
         .subscribe((params) => {
           const query = params.get(PARAM.query);
+          const category = params.get(PARAM.category);
+          const type = parseShopType(params.get(PARAM.type));
+          // Filters (deals only, sort, shop) and paging change the URL too.
+          // Only a new search or category sets the store type, so a store
+          // type picked since then stays picked.
+          const key =
+            query !== null
+              ? `search:${type}:${query}`
+              : category !== null
+              ? `category:${type}:${category}`
+              : null;
+          const newResults = key !== this.lastResultKey;
+          this.lastResultKey = key;
+
           if (query !== null) {
-            this.searchQuery = query;
-            this.applyShopType(parseShopType(params.get(PARAM.type)));
-          } else if (params.has(PARAM.category)) {
+            if (newResults) {
+              this.searchQuery = query;
+              this.applyShopType(type);
+            }
+          } else if (category !== null) {
             // A category belongs to a store type (/?category=120&type=pharmacy).
-            this.applyShopType(parseShopType(params.get(PARAM.type)));
+            if (newResults) {
+              this.applyShopType(type);
+            }
           } else {
             this.searchQuery = '';
           }

@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { categoryParams } from '../config/search-params';
-import { getShop, SHOP_TYPES, ShopTypeId } from '../config/shops.config';
+import { isShopOfType, SHOP_TYPES, ShopTypeId } from '../config/shops.config';
 import { LanguageService } from '../i18n/language.service';
 import { CategoryDTO, ParentCategoryDTO } from '../models/category.dto';
 import { CategoryService } from '../services/category.service';
@@ -99,13 +99,14 @@ export class CategoryNavComponent implements OnInit {
 
   /**
    * Each store type has its own categories: a category shows when one of its
-   * shops is of the picked type (groceries, alcohol or pharmacies). Categories
+   * shops is of the picked type (groceries, alcohol or pharmacies). Shops the
+   * site doesn't list (a switched-off one) count for no type, and categories
    * without shop info count as groceries.
    */
   private forShopType(categories: ParentCategoryDTO[], type: ShopTypeId): ParentCategoryDTO[] {
     const fits = (category: CategoryDTO) =>
       category.shops?.length
-        ? category.shops.some((id) => getShop(id).type === type)
+        ? category.shops.some((id) => isShopOfType(id, type))
         : type === SHOP_TYPES[0].id;
     return categories
       .map((parent) => ({ ...parent, categories: (parent.categories ?? []).filter(fits) }))

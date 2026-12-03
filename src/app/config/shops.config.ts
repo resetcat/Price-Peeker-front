@@ -68,6 +68,11 @@ export function getShop(id: number): ShopInfo {
   );
 }
 
+/** False for shops not listed above, such as a switched-off one. */
+export function isShopOfType(id: number, type: ShopTypeId): boolean {
+  return SHOPS.some((shop) => shop.id === id && shop.type === type);
+}
+
 export function getShopIds(type: ShopTypeId): number[] {
   return SHOPS.filter((shop) => shop.type === type).map((shop) => shop.id);
 }

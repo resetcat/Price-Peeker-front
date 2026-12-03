@@ -220,8 +220,61 @@ export class ProductMatcherService {
     'wine', 'vins',
   ]);
 
+  // Pharmacy listings name the same pack in several ways:
+  // "kapsulas N60", "kapsulas, 60 gab.", "60 mīkstās kapsulas", "125ml N4" / "4 gab., 125 ml".
+  private readonly pharmacyCount = /(?<![\p{L}\d.])(?:n\s?(\d+)|(\d+)\s*(?:gab|gb))(?![\p{L}\d])/gu;
+  // "60 kapsulas" counts only when the listing has no "N60" or "60 gab." ("Daleron Cold 3 tabletes, 12 gab.").
+  // "Omega 3 kapsulas" and "Omega 3-6-9 kapsulas" name the fatty acids, not the count.
+  private readonly pharmacyItemCount = /(?<![\p{L}\d.])(?<!omega\s*-?\s*)(?<!\d\s*-\s*)(\d+)\s+(?:(?:mikstas|koslajamas|cietas|apvalkotas)\s+)?(?:kapsulas|capsules|tabletes|tabl|pastilas|zelejkonfektes|gumijas konfektes|supozitoriji|pacinas|maisini)(?![\p{L}\d])/gu;
+  private readonly pharmacyForms: readonly (readonly [RegExp, string])[] = [
+    [/\b(?:kapsul(?:as|a|u)|kaps|capsules?)\b/g, 'capsule'],
+    [/\b(?:tablet(?:es|e|u)|tabl)\b/g, 'tablet'],
+    [/\bpastil(?:as|a|u)\b/g, 'pastille'],
+    [/\b(?:zelejkonfektes|gumijas konfektes|zelejas zivtinas)\b/g, 'gummy'],
+    [/\bpulveris\b/g, 'powder'],
+    [/\bsuspensij(?:a|as)\b/g, 'suspension'],
+    [/\bsirups\b/g, 'syrup'],
+    [/\bpilieni\b/g, 'drops'],
+    [/\b(?:sprejs|spray|aerosols)\b/g, 'spray'],
+    [/\bgels\b/g, 'gel'],
+    [/\bkrems\b/g, 'cream'],
+    [/\bziede\b/g, 'ointment'],
+    [/\bplaksteri?s?\b/g, 'plaster'],
+    [/\bsupozitoriji\b/g, 'suppository'],
+    [/\bgranulas\b/g, 'granules'],
+  ];
+  // A strength per millilitre or gram ("200 mg/5 ml", "50mg/g"), not a pack size.
+  private readonly pharmacyConcentration = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(mg|mcg|μg|g)\s*\/\s*(\d+(?:\.\d+)?)?\s*(ml|g)(?![\p{L}\d])/gu;
+  // A dose only some shops give ("1000mg", "500mg EPA/250mg DHA").
+  private readonly pharmacyDose = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(mg|mcg|μg|ug)(?:\s+(epa|dha))?(?![\p{L}\d])/gu;
+  // "Ar augļu garšu", "(dabīga garša)", "persiku-mango garšu", "Ar Apelsīnu un Citrona Garšu".
+  private readonly pharmacyFlavor = /(?:\bar\s+)?(\p{L}+(?:\s*-\s*\p{L}+|\s+un\s+\p{L}+)?)\s+gars(?:u|a|as)\b/gu;
+  // English flavour words some brands keep in the product name ("Lysi Omega-3 Lemon").
+  private readonly pharmacyEnglishFlavors = new Map([['lemon', 'citron'], ['orange', 'apelsin']]);
+  // Flavours named without "garšu" ("apelsīnu suspensija").
+  private readonly pharmacyFlavorWords = /\b(?:apelsinu|citronu|zemenu|avenu|kirsu|mellenu)\b/g;
+  private readonly pharmacyFishOil = /\b(?:zivju ell(?:a|as|u)|fish oil)\b/g;
+  private readonly pharmacyNoise = /\b(?:mikstas|koslajamas|cietas|apvalkotas|arstnieciskais|iekskigai lietosanai|iekskigi lietojama skiduma pagatavosanai|izsmidzinams (?:lidzeklis|skidrums)|pacin(?:as|a)|taukskab(?:es|em)|uztura bagatinataj(?:s|i)|vit(?:amin(?:s|i|u|iem)?)?)\b/g;
+  private readonly pharmacyNameAliases: readonly (readonly [RegExp, string])[] = [
+    [/\bolimplabs\b/g, 'olimp labs'],
+    [/^ap\b/, 'aptiekas produkcija'],
+    [/\bztv\b/g, 'zentiva'],
+    [/\bmoller\b/g, 'mollers'],
+    [/\bvp ?lab(?:oratory)?\b/g, 'vplab'],
+    [/\bnutricia (?=nutridrink\b)/g, ''],
+    // Plain Möller's fish oil is their Omega-3 oil, which some shops name in full.
+    [/^mollers$/, 'mollers omega 3'],
+  ];
+  // Words that do not tell one product from another on their own, including
+  // active substances that several makers sell ("Paracetamol 500 mg N20").
+  private readonly pharmacyDescriptiveWords = new Set([
+    'omega', 'ar', 'un', 'premium', 'forte', 'strong', 'extra', 'plus', 'max', 'super',
+    'paracetamol', 'paracetamols', 'paracetamolum', 'ibuprofen', 'ibuprofens', 'ibuprofenum',
+    'magnijs', 'magnija', 'cinks', 'cinka', 'kalcijs', 'kalcija', 'dzelzs', 'melatonins', 'kolagens',
+  ]);
+
   supportsShop(id: number): boolean {
-    return isShopOfType(id, 'grocery') || isShopOfType(id, 'spirit');
+    return isShopOfType(id, 'grocery') || isShopOfType(id, 'spirit') || isShopOfType(id, 'pharmacy');
   }
 
   group(
@@ -289,6 +342,9 @@ export class ProductMatcherService {
       // An egg housing code can appear directly before the carton count.
       .replace(/\b(?:nr|no)\.?\s*([0-3]),(?=\s*\d+\s*(?:gab|gb)\b)/g, 'nr $1 ')
       .replace(/(?<=\d),(?=\d)/g, '.');
+    if (isShopOfType(product.id, 'pharmacy')) {
+      return this.identifyPharmacy(product, title);
+    }
     const packs = Array.from(title.matchAll(this.pack));
     if (packs.length > 2) {
       return null;
@@ -436,6 +492,113 @@ export class ProductMatcherService {
       similarityKey: JSON.stringify(['alcohol', pack]),
       strength,
       variant: { drinkType: types.values().next().value, packaging: packages.values().next().value },
+    };
+  }
+
+  /**
+   * Supplements and medicines: the brand and product words must agree, and the
+   * pack must hold the same number of capsules or the same volume. A dose,
+   * flavour, form or "zivju eļļa" that only some shops give is a detail that
+   * may be missing, like a fat percentage in groceries.
+   */
+  private identifyPharmacy(product: ProductDto, title: string): ProductMatchCandidate | null {
+    const doses = Array.from(title.matchAll(this.pharmacyConcentration), ([, amount, unit, per, perUnit]) =>
+      `${Number(amount)}${unit === 'μg' ? 'mcg' : unit}/${per ? Number(per) : ''}${perUnit}`);
+    const text = title.replace(this.pharmacyConcentration, ' ');
+    const volumes = Array.from(text.matchAll(this.pack)).filter((match) => this.readPack(match)?.unit !== 'pieces');
+    const explicitCounts = Array.from(text.matchAll(this.pharmacyCount), ([, n, pieces]) => Number(n ?? pieces));
+    const itemCount = !explicitCounts.length;
+    const counts = itemCount ? Array.from(text.matchAll(this.pharmacyItemCount), ([, items]) => Number(items)) : explicitCounts;
+    const forms = new Set<string>();
+    for (const [pattern, form] of this.pharmacyForms) {
+      if (pattern.test(text)) {
+        forms.add(form);
+      }
+      pattern.lastIndex = 0;
+    }
+    // Combined packs ("28 tabletes un 28 kapsulas") and unclear sizes stay on their own.
+    if (volumes.length > 1 || counts.length > 1 || forms.size > 1) {
+      return null;
+    }
+    const volume = volumes[0] && this.readPack(volumes[0]);
+    const [count] = counts;
+    let pack: ProductPack;
+    if (volume) {
+      if (count !== undefined && volume.count !== 1) {
+        return null;
+      }
+      pack = { ...volume, count: count ?? volume.count };
+    } else if (count) {
+      pack = { unit: 'pieces', count: 1, amount: count * 1000 };
+    } else {
+      return null;
+    }
+
+    let name = text.replace(this.pack, ' ').replace(itemCount ? this.pharmacyItemCount : this.pharmacyCount, ' ');
+    doses.push(...Array.from(name.matchAll(this.pharmacyDose), ([, amount, unit, part]) =>
+      `${Number(amount)}${unit === 'μg' || unit === 'ug' ? 'mcg' : unit}${part ? ` ${part}` : ''}`));
+    name = name.replace(this.pharmacyDose, ' ');
+    const flavors = new Set(Array.from(name.matchAll(this.pharmacyFlavor), ([, words]) => words
+      .split(/[\s-]+/)
+      .filter((word) => word !== 'un')
+      .map((word) => word.replace(/(?:as|us|is|es|a|u|i|e|s|o)$/, (ending) => word.length - ending.length >= 3 ? '' : ending))
+      .sort()
+      .join(' ')));
+    name = name
+      .replace(this.pharmacyFlavor, ' ')
+      .replace(/\b(?:lemon|orange)\b/g, (word) => {
+        flavors.add(this.pharmacyEnglishFlavors.get(word)!);
+        return ' ';
+      })
+      .replace(this.pharmacyFlavorWords, (word) => {
+        flavors.add(word.slice(0, -1));
+        return ' ';
+      });
+    if (flavors.size > 1) {
+      return null;
+    }
+    let fishOil: 'yes' | undefined;
+    name = name.replace(this.pharmacyFishOil, () => {
+      fishOil = 'yes';
+      return ' ';
+    });
+    for (const [pattern] of this.pharmacyForms) {
+      name = name.replace(pattern, ' ');
+    }
+    // "Magne B6 (magnijs)": the active substance that some shops add in brackets.
+    name = name.replace(/\((?:magnijs|magnija)(?:\s+b6)?\)/g, ' ');
+    name = name
+      .replace(this.pharmacyNoise, ' ')
+      // International units: "4000SV", "SV4000", "2000 IU" all keep just the number.
+      .replace(/\b(?:sv|iu|tv)\s*(?=\d)/g, ' ')
+      .replace(/(?<=\d)\s*(?:sv|iu|tv)\b/g, ' ');
+    // Keep vitamin names such as D3, K2 and B12 together; split "Omega3" into "omega 3".
+    name = (name.match(/(?<!\p{L})[a-z]\d{1,2}(?!\d)|\p{L}+|\d+(?:\.\d+)?/gu) ?? []).join(' ');
+    for (const [pattern, replacement] of this.pharmacyNameAliases) {
+      name = name.replace(pattern, replacement);
+    }
+    // "Magnijs ar B6" / "Magnijs B6": "ar" (with) adds nothing here, while "bez" (without) stays.
+    name = name.replace(/\bar\b/g, ' ').trim();
+
+    const words = name.split(/\s+/).filter(Boolean);
+    // A medicine is often just its brand with a dose or form ("NUROFEN 200 mg tabletes N12").
+    if ((words.length < 2 && !doses.length && !forms.size)
+      || !words.some((word) => word.length > 2 && /^\p{L}+$/u.test(word) && !this.pharmacyDescriptiveWords.has(word))) {
+      return null;
+    }
+    const tokens = this.nameTokens(name);
+    return {
+      product,
+      key: JSON.stringify(['pharmacy', tokens, pack]),
+      kind: 'pharmacy',
+      tokens,
+      similarityKey: JSON.stringify(['pharmacy', pack]),
+      variant: {
+        form: forms.values().next().value,
+        dose: doses.length ? doses.sort().join(' + ') : undefined,
+        flavor: flavors.values().next().value,
+        fishOil,
+      },
     };
   }
 
@@ -743,7 +906,7 @@ export class ProductMatcherService {
         return false;
       }
     }
-    return this.sameNameWords(a.tokens, b.tokens);
+    return this.sameNameWords(a.tokens, b.tokens, a.kind === 'pharmacy');
   }
 
   /**
@@ -752,12 +915,15 @@ export class ProductMatcherService {
    * words under three letters must be equal, and at least one brand-like
    * word must be spelled the same in both.
    */
-  private sameNameWords(a: readonly string[], b: readonly string[]): boolean {
+  private sameNameWords(a: readonly string[], b: readonly string[], pharmacy = false): boolean {
     if (a.length !== b.length) {
       return false;
     }
+    const isGeneric = (word: string) => pharmacy
+      ? this.pharmacyDescriptiveWords.has(word)
+      : this.descriptiveWords.has(word) || this.alcoholDescriptiveWords.has(word);
     const sharesSpecificWord = a.some((word) => b.includes(word) && word.length > 2
-      && !this.descriptiveWords.has(word) && !this.alcoholDescriptiveWords.has(word) && !/\d/.test(word));
+      && !isGeneric(word) && !/\d/.test(word));
     if (!sharesSpecificWord) {
       return false;
     }

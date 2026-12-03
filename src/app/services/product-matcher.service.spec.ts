@@ -100,8 +100,9 @@ describe('ProductMatcherService', () => {
       offer(2, 'Piens BALTAIS 2%'),
       offer(1, 'Kafijas kapsulas Lavazza Oro 10 gab. 55g'),
       offer(2, 'Kafijas kapsulas Lavazza Oro 10 gab. 55g'),
-      offer(20, 'Rasēns šokolādes 200ml'),
-      offer(21, 'Rasēns šokolādes 200ml'),
+      // A switched-off shop (LB) and an unknown one.
+      offer(11, 'Rasēns šokolādes 200ml'),
+      offer(99, 'Rasēns šokolādes 200ml'),
     ];
 
     expect(groupedOffers(offers)).toEqual(offers.map((product) => [product]));
@@ -616,5 +617,81 @@ describe('ProductMatcherService', () => {
 
     expect(groupedOffers([singleBarrel, rye, singleBarrelVynoteka, singleBarrelOutlet]))
       .toEqual([[singleBarrel, singleBarrelVynoteka, singleBarrelOutlet], [rye]]);
+  });
+  it('groups pharmacy listings by brand, product words and capsule count, however the shop writes the count', () => {
+    const benu = offer(21, 'ICONFIT Omega 3-6-9 mīkstās kapsulas N90');
+    const euroaptieka = offer(23, 'ICONFIT Omega 3-6-9 Taukskābes, 90 kapsulas');
+    const meness = offer(20, 'ICONFIT Omega 3-6-9 mīkstās kapsulas, 90 gab.');
+    const omega3 = offer(23, 'ICONFIT Omega 3, 60 kapsulas');
+    const smaller = offer(20, 'OSTROVIT Omega 3 kapsulas, 30 gab.');
+    const larger = offer(20, 'OSTROVIT Omega 3 kapsulas, 90 gab.');
+
+    expect(groupedOffers([benu, omega3, euroaptieka, smaller, meness, larger]))
+      .toEqual([[benu, euroaptieka, meness], [omega3], [smaller], [larger]]);
+  });
+
+  it('treats a dose, flavour, form or "zivju eļļa" that only one pharmacy gives as an optional detail', () => {
+    const cardio = offer(21, 'MOLLERS Omega-3 Cardio zivju eļļa kapsulas N60');
+    const cardioMeness = offer(20, 'MOLLERS Omega-3 Cardio kapsulas, 60 gab.');
+    const cardioEuroaptieka = offer(23, 'MOLLERS Omega-3 Cardio, 60 kapsulas');
+    const premium = offer(21, 'ICONFIT Omega 3 Premium (500mg EPA/250mg DHA) mīkstās kapsulas N90');
+    const premiumEuroaptieka = offer(23, 'ICONFIT Premium Omega-3 Taukskābes, 90 kapsulas');
+    const krill = offer(20, 'LYL KIDS IQ Krill Oil košļājamas pastilas ar augļu garšu, 30 gab.');
+    const krillEuroaptieka = offer(23, 'LYL KIDS IQ Krill Oil, 30 košļājamas pastilas');
+
+    expect(groupedOffers([cardio, premium, krill, cardioMeness, premiumEuroaptieka, krillEuroaptieka, cardioEuroaptieka]))
+      .toEqual([[cardio, cardioMeness, cardioEuroaptieka], [premium, premiumEuroaptieka], [krill, krillEuroaptieka]]);
+  });
+
+  it('keeps pharmacy flavours and doses apart when shops give different ones', () => {
+    const natural = offer(20, 'MOLLERS zivju eļļa (dabīga garša), 250 ml');
+    const lemon = offer(20, 'MOLLERS Ar Citrona Garšu zivju eļļa, 250 ml');
+    const naturalInternet = offer(22, 'Möller′s Omega-3 zivju eļļa ar dabīgu garšu, 250 ml');
+    const lemonInternet = offer(22, 'Möller′s zivju eļļa OMEGA-3 ar citronu garšu, 250 ml');
+    const fruit = offer(22, 'Möller′s Omega-3 zivju eļļa ar augļu garšu, 250 ml');
+    const tablets = offer(20, 'NUROFEN 200 mg tabletes, 12 gab.');
+    const coated = offer(23, 'NUROFEN 200 mg apvalkotās tabletes, N12');
+    const stronger = offer(21, 'NUROFEN 400 mg tabletes N12');
+    const chewable = offer(20, 'NUROFEN ORANGE 100 mg košļājamās kapsulas, 12 gab.');
+
+    expect(groupedOffers([natural, lemon, naturalInternet, lemonInternet, fruit, tablets, coated, stronger, chewable]))
+      .toEqual([[natural, naturalInternet], [lemon, lemonInternet], [fruit], [tablets, coated], [stronger], [chewable]]);
+  });
+
+  it('reads medicine strengths per ml and sachet counts, and leaves combined packs and unbranded listings alone', () => {
+    const syrup = offer(20, 'NUROFEN For Children Orange 200 mg/5 ml suspensija, 100 ml');
+    const syrupEuroaptieka = offer(23, 'NUROFEN FOR CHILDREN ORANGE 200 mg/5 ml apelsīnu suspensija, 100 ml');
+    const syrupBenu = offer(21, 'NUROFEN for Children Orange 200mg/5 ml suspensija iekšķīgai lietošanai 100 ml');
+    const sachets = offer(22, 'Magnesium Diasporal 300 direkt (magnijs) ar citronu garšu, 20 paciņas');
+    const sachetsBenu = offer(21, 'MAGNESIUM Diasporal 300 direkt N20');
+    const combined = offer(23, 'PREGNACARE PLUS OMEGA 3, 28 tabletes un 28 kapsulas');
+    const capsules = offer(22, 'Pregnacare plus Omega-3, 56 kapsulas');
+    const fishOil = offer(23, 'ZIVJU EĻĻA Omega-3 1000 mg, 30 gab.');
+    const fishOilInternet = offer(22, 'Zivju eļļa Omega-3, 1000mg, 30 kapsulas');
+    const generic = offer(21, 'PARACETAMOL 125 mg supozitoriji N10');
+    const ratiopharm = offer(22, 'Paracetamols Ratiopharm 125mg, 10 supozitoriji');
+    const ratiopharmEuroaptieka = offer(23, 'PARACETAMOL-RATIOPHARM 125 mg supozitoriji, N10');
+
+    expect(groupedOffers([syrup, sachets, combined, fishOil, generic, ratiopharm, syrupEuroaptieka, sachetsBenu,
+      capsules, fishOilInternet, syrupBenu, ratiopharmEuroaptieka]))
+      .toEqual([[syrup, syrupEuroaptieka, syrupBenu], [sachets, sachetsBenu], [combined], [fishOil], [generic],
+        [ratiopharm, ratiopharmEuroaptieka], [capsules], [fishOilInternet]]);
+  });
+
+  it('reads pharmacy brand spellings, international units and numbers that are part of the name', () => {
+    const olimp = offer(21, 'OLIMPLABS Gold Omega-3 D3+K2 kapsulas N30');
+    const olimpEuroaptieka = offer(23, 'OLIMP LABS GOLD OMEGA 3 D3 + K2, kapsulas, 30 gab.');
+    const olimpInternet = offer(22, 'Olimp Labs Gold Omega 3 D3+K2, 30 kapsulas');
+    const nateo = offer(20, 'NATEO D3 Plus Omega-3 SV4000 kapsulas, 60 gab.');
+    const nateoInternet = offer(22, 'Nateo D3 Plus SV4000 Omega-3, 60 kapsulas');
+    const daleron = offer(20, 'DALERON COLD 3 tabletes, 12 gab.');
+    const daleronBenu = offer(21, 'DALERON Cold3 apvalkotās tabletes N12');
+    const zentiva = offer(22, 'Ibuprofen ZTV 400 mg, 10 tabletes');
+    const zentivaEuroaptieka = offer(23, 'IBUPROFEN Zentiva 400 mg tabletes, N10');
+
+    expect(groupedOffers([olimp, nateo, daleron, zentiva, olimpEuroaptieka, nateoInternet, daleronBenu, olimpInternet,
+      zentivaEuroaptieka]))
+      .toEqual([[olimp, olimpEuroaptieka, olimpInternet], [nateo, nateoInternet], [daleron, daleronBenu],
+        [zentiva, zentivaEuroaptieka]]);
   });
 });

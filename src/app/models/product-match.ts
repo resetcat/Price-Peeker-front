@@ -1,6 +1,6 @@
 import { ProductDto } from './products.dto';
 
-export type ProductMatchKind = 'product' | 'produce' | 'alcohol';
+export type ProductMatchKind = 'product' | 'produce' | 'alcohol' | 'pharmacy';
 
 export interface ProductResultGroup {
   offers: ProductDto[];
@@ -46,6 +46,14 @@ export interface ProductMatchCandidate {
     /** A product number only some shops give, such as pasta "Nr.15". */
     productNumber?: string;
     drinkType?: string;
+    /** Pharmacy: capsule, tablet, pastille, gummy or powder. */
+    form?: string;
+    /** Pharmacy: a dose only some shops give, such as "1000mg". */
+    dose?: string;
+    /** Pharmacy: a flavour only some shops give, such as "ar citronu garšu" (word stems). */
+    flavor?: string;
+    /** Pharmacy: "zivju eļļa", which only some shops add to the name. */
+    fishOil?: 'yes';
     volume?: number;
     drainedWeight?: number;
   };

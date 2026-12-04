@@ -19,7 +19,7 @@ export interface ProductPackDetails {
   drainedWeight?: number;
 }
 
-export interface ProduceSizeRange {
+export interface ProductSizeRange {
   minimum: number;
   maximum: number | null;
 }
@@ -34,7 +34,7 @@ export interface ProductMatchCandidate {
   similarityKey?: string;
   /** Alcohol strength in percent. */
   strength?: number;
-  sizeRange?: ProduceSizeRange;
+  sizeRange?: ProductSizeRange;
   variant: {
     packaging?: string;
     grade?: string;
@@ -45,7 +45,11 @@ export interface ProductMatchCandidate {
     percentage?: string;
     /** A product number only some shops give, such as pasta "Nr.15". */
     productNumber?: string;
+    babyAgeMonths?: number;
+    layers?: number;
+    washes?: number;
     drinkType?: string;
+    giftBoxMaterial?: string;
     /** Pharmacy: capsule, tablet, pastille, gummy or powder. */
     form?: string;
     /** Pharmacy: a dose only some shops give, such as "1000mg". */

@@ -5,7 +5,7 @@ import {
   ProductPack,
   ProductPackDetails,
   ProductResultGroup,
-  ProduceSizeRange,
+  ProductSizeRange,
 } from '../models/product-match';
 import { ProductDto } from '../models/products.dto';
 
@@ -90,6 +90,111 @@ export class ProductMatcherService {
     [/\bdan sukker\b/g, 'dansukker'],
     [/^cukurs dansukker jelgava$/, 'cukurs dansukker jelgavas'],
     [/\bgrieku jog\b/g, 'grieku jogurts'],
+    [/\boatly barista edition\b/g, 'oatly barista'],
+    [/\b(?:irish dublin dairy|dublin dairy irish)\b/g, 'dublin dairy'],
+    [/^(?:augu tauku pasta optima cardio|margarins optima cardio)\b/, 'margarins optima cardio'],
+    [/\b(?:svaigais siers mozzarella mini smiltene|siers mozzarella mini smiltene)\b/g, 'siers mozzarella mini smiltene'],
+    [/\bskyr islandes\b/g, 'skyr'],
+    [/\b(surimi nujinas vici snow crab) dzesetas\b/g, '$1'],
+    [/\bsiers latgale cedaras\b/g, 'siers latgale cedars'],
+    [/\b(?:liellopu|liellopa) aknu pastete\b/g, 'liellopa aknu pastete'],
+    [/^vistas pastete lido$/, 'vistas aknu pastete lido'],
+    [/\b(cezara|majonezes) marin\b/g, '$1 marinade'],
+    [/\b(cala gala lido) maigaja majonezes marinade\b/g, '$1 majonezes marinade'],
+    [/^makaroni dobele durum fusilli triskrasu$/, 'makaroni dobele fusilli triskrasu'],
+    [/^sausais maisijums dobele (atra kuka|pica)$/, 'miltu maisijums dobele $1'],
+    [/^tostermaize druvas sagriezta$/, 'tostermaize druva'],
+    [/\b(?:pellia|pellija) a gusto\b/g, 'pellija'],
+    [/\bvaldo (basmati|brunie) karba\b/g, 'valdo $1'],
+    [/\bvaldo (klasiskie|ekstra) faseti\b/g, 'valdo $1'],
+    [/\bindijas basmati risi tilda\b/g, 'risi tilda basmati'],
+    [/\bgarsviela piedeva (?=santa maria\b)/g, 'piedeva '],
+    [/\bgarsvielu maisijums twins (?=hmeli suneli\b)/g, 'garsviela twins '],
+    [/^sausais raugs rigas$/, 'sausais maizes raugs rigas'],
+    [/^sausais maizes raugs rigas raugs$/, 'sausais maizes raugs rigas'],
+    [/\bpartikas zelatins twins\b/g, 'zelatins twins'],
+    [/\btomatu kecups spilva\b/g, 'kecups spilva'],
+    [/\btomatu merce italu gaume dimdini\b/g, 'tomatu merce dimdini italu'],
+    [/^marrutki spilva klasiskie$/, 'marrutki spilva'],
+    [/^sinepes spilva klasiskas$/, 'sinepes spilva'],
+    [/^majoneze sveiks rosola vegetara\b/, 'majoneze sveiks rosola'],
+    [/^silku filejas(?: gabalini marinade)? kaija majas gaume$/, 'silku fileja kaija majas gaume'],
+    [/^cala fileja rigas miesnieks vidusj gaume$/, 'cala filejas steiks vidusjuras gaume rigas miesnieks'],
+    [/^cala fileja rigas miesnieks cezara marinade$/, 'cala filejas steiks cezara marinade rigas miesnieks'],
+    [/^desa doktora rigas miesnieks skeles$/, 'desa doktora klasiska rigas miesnieks skeles'],
+    [/^pankukas majas ar sieru$/, 'pankukas majas ar siera pildijumu'],
+    [/^miltu mais(?:ijums)? city taste trad majas pank$/, 'miltu maisijums city taste majas pankukam'],
+    [/^miltu maisijums dobele sokolades mafini$/, 'sokolades mafini dobele'],
+    [/^miltu maisijums dobele majas kekss$/, 'kekss dobele majas'],
+    [/^(?:atri pagatavojamas )?nudeles (?:santa maria paneng curry|paneng curry santa maria)$/, 'nudeles santa maria paneng curry'],
+    [/^(?:nudeles|makaroni) knorr ar siera merci$/, 'makaroni knorr ar siera merci'],
+    [/\bpaulig classic in cup\b/g, 'paulig classic'],
+    [/\blofbergs medium (?:in cup|roast)\b/g, 'lofbergs medium'],
+    [/\bloyd avenu un zemenu\b/g, 'loyd avenu zemenu'],
+    [/^melna teja mabroc 1001 nights$/, 'teja mabroc 1001 nights'],
+    [/^teja loyd warming ar citrona garsu$/, 'zalu teja loyd warming ar citronu'],
+    [/^popkorns pophouse kar sokolades garsu$/, 'popkorns pophouse karamelu ar sokoladi'],
+    [/^(?:nudeles santa maria risu|makaroni santa maria risu nudeles)$/, 'santa maria risu nudeles'],
+    [/\btortilla\b/g, 'tortilja'],
+    [/\bsanta maria terijaki\b/g, 'santa maria teriyaki'],
+    [/^kokosriekstu piens fudo$/, 'kokosriekstu produkts fudo'],
+    [/^zefirs laima maigums ar vanilas garsu$/, 'zefirs sokolade ar vanilas garsu maigums laima'],
+    [/^pilngraudu cepumi selga$/, 'cepumi nature selga pilngraudu'],
+    [/\bgullon fibre nature\b/g, 'gullon fibra nature'],
+    [/\bgullon zero digestive bez cukura\b/g, 'gullon digestive bez cukura'],
+    [/^darzenu maisijums bauer easy wok$/, 'saldetu darzenu maisijums easy wok bauer'],
+    [/^darzeni hortex maisijums cepsanai$/, 'darzeni cepsanai hortex'],
+    [/^darzeni hortex cepsanai austrumu garsaug$/, 'darzeni cepsanai hortex austrumu gaume'],
+    [/^darzenu maisijums hortex vip mix$/, 'saldeti darzeni hortex mix vip'],
+    [/^pelmeni lido ar cala galu$/, 'pelmeni ar vistas galu lido'],
+    [/^maizites kanela latvijas maiznieks$/, 'kanela maizites izcep pats latvijas maiznieks'],
+    [/^kalmaru gredzeni nowaco exclusive$/, 'saldeti kalmaru gredzeni nowaco exclusive'],
+    [/^zivju pirkstini findus saldeti$/, 'saldeti zivju filejas pirkstini findus'],
+    [/^zivju pirkstini (esva|vici) saldeti$/, 'zivju pirkstini $1'],
+    [/^zivju filejas pirkstini vici saldeti$/, 'zivju filejas pirkstini vici premium'],
+    [/^saldejums ekselence ar balzamu$/, 'saldejums ekselence rigas balzams'],
+    [/\b(?:bezalk|bezalkoholisks)\b/g, 'bezalkoholiskais'],
+    [/\benergijas dz(?:er)?\b/g, 'energijas dzeriens'],
+    [/\bred bull sugar free\b/g, 'red bull sugarfree'],
+    [/\bmonster juice (?=(?:bad apple|mango loco)\b)/g, 'monster '],
+    [/\b(brite (?:ananasu|avenu)) un (?=(?:mango|piparmetru)\b)/g, '$1 '],
+    [/\bsulas dzeriens tymbark\b/g, 'dzeriens tymbark'],
+    [/^sula cido vinogu nektars$/, 'nektars cido vinogu'],
+    [/^st alk dzeriens\b/, 'stiprs alkoholiskais dzeriens'],
+    [/^dzins beefeater dry\b/, 'dzins beefeater'],
+    [/\btrisgr putra\b/g, 'trisgraudu putra'],
+    [/\bkazas piena mais kabrita\b/g, 'kazas piena maisijums kabrita'],
+    [/\bnekt(?= kubus baby\b)/g, 'nektars'],
+    [/\btual papirs\b/g, 'tualetes papirs'],
+    [/\bkosmetiskas salvet\b/g, 'kosmetiskas salvetes'],
+    [/\bvel mikst\b/g, 'velas mikstinatajs'],
+    [/\bvelas kapsulas mayeri\b/g, 'velas mazgasanas kapsulas mayeri'],
+    [/\bwoolite colors\b/g, 'woolite color'],
+    [/^sals trauku mazg masinam tri bio$/, 'trauku mazgajamas masinas sals tri bio'],
+    [/^sals finish trauku mazgajamam masinam$/, 'sals trauku mazgasanas masinam finish'],
+    [/^trauku mazg masinas tab tri bio$/, 'trauku mazgasanas tabletes tri bio'],
+    [/^tr mazg mas kaps somat excellence\b/, 'trauku mazgajamas masinas kapsulas somat excellence'],
+    [/^kons gourmet gold liellopu pastete$/, 'kaku konservi gourmet gold pastete liellopa'],
+    [/^kaku konservi felix sens\b/, 'kaku bariba felix sensations'],
+    [/^kaku konservi felix fant zivju izl$/, 'konserveta kaku bariba felix fantastic zivju izlase'],
+    [/^tualetes bloks domestos p 5\b/, 'tualetes atsvaidzinatajs domestos power 5'],
+    [/^tualetes bloks bref svr lemon$/, 'tualetes bloks bref power active lemon'],
+    [/^apavu dezodorants silver$/, 'apavu atsvaidzinatajs silver'],
+    [/^speciala ella aerosols wd 40$/, 'daudzfunkcionala ella wd 40 aerosols'],
+    [/\b(?:gaisa atsaidzinatajs|auto gaisa atsvaidzinatajs) wunderbaum\b/g, 'gaisa atsvaidzinatajs wunderbaum'],
+    [/^lime super moment ultra gel$/, 'lime super moment gel'],
+    [/^super moment superlime$/, 'universala lime super moment'],
+    [/\bz birste\b/g, 'zobu birste'],
+    [/^zobu birste jordan clean smile miksta$/, 'zobu birste jordan clean smile soft'],
+    [/^zobu birste elmex junior 6 12 gadi$/, 'zobu birste elmex berniem 6 12 gadi'],
+    [/^zobu pasta elmex junior 6 12 gadi$/, 'zobu pasta elmex junior'],
+    [/^zobu diegs oral b essential waxed mint\b/, 'zobu diegs oral b essential mint'],
+    [/\bdusas z\b/g, 'dusas zeleja'],
+    [/\bnivea cr soft\b/g, 'nivea creme soft'],
+    [/^ziepes palmolive chamomile vitamins$/, 'ziepes palmolive chamomile vitamin e'],
+    [/\bsampuns elseve\b/g, 'sampuns loreal elseve'],
+    [/\bkondicion(?:ieris)? (?:loreal )?elseve\b/g, 'kondicionieris loreal elseve'],
+    [/\bbalzams syoss repair matiem\b/g, 'balzams syoss repair'],
   ];
 
   // Fat or juice content that only some shops put in the name ("Sviests Cesvaine 82% 180g").
@@ -111,15 +216,17 @@ export class ProductMatcherService {
     ['2:makaroni-dobele-fusilli-500-g', { listed: 'makaroni dobele fusilli', canonical: 'makaroni dobele nr 133 fusilli' }],
     ['2:makaroni-dobele-cornetti-rigati-500-g', { listed: 'makaroni dobele cornetti rigati', canonical: 'makaroni dobele nr 150 cornetti rigati' }],
     ['2:makaroni-dobele-penne-rigate-500-g', { listed: 'makaroni dobele penne rigate', canonical: 'makaroni dobele nr 122 penne rigate' }],
+    ['1:4000628', { listed: 'sviests ar ceptiem sipoliem', canonical: 'sviests ar ceptiem sipoliem cesvaine' }],
+    ['1:927406', { listed: 'svaigais siers mozzarella mini', canonical: 'siers mozzarella mini smiltene' }],
   ]);
 
   private readonly produceKinds = new Set([
     'aboli', 'ananasi', 'apelsini', 'arbuzi', 'avenes', 'avokado', 'baklazani', 'banani',
-    'bietes', 'brokoli', 'bumbieri', 'burkani', 'citroni', 'cukini', 'dateles', 'dzervenes',
+    'bietes', 'brokoli', 'bumbieri', 'burkani', 'citroni', 'cukini', 'dateles', 'dilles', 'dzervenes',
     'feihoja', 'fizali', 'granadilla', 'granataboli', 'greipfruti', 'gurki', 'hurma', 'kabaci',
-    'kaposti', 'karambola', 'kartupeli', 'kazenes', 'kirbis', 'kirbji', 'kivano', 'kivi',
+    'ingvers', 'kaposti', 'karambola', 'kartupeli', 'kazenes', 'kirbis', 'kirbji', 'kivano', 'kivi',
     'kokosrieksts', 'kumkvati', 'laimi', 'mandarini', 'mango', 'mellenes', 'melones',
-    'nektarini', 'paprika', 'pasiflora',
+    'nektarini', 'paprika', 'pasiflora', 'petersili',
     'persiki', 'pitaija', 'plumes', 'pomelo', 'puravi', 'redisi', 'rutki', 'selerijas',
     'sipoli', 'tomati', 'vinogas', 'zemenes', 'ziedkaposti',
   ]);
@@ -139,7 +246,7 @@ export class ProductMatcherService {
   private readonly produceOrigins = /\b(?:latvija|igaunija|lietuva|spanija|niderlande|polija|italija|moldova|francija|belgija|turcija|maroka|ekvadora|kolumbija|peru)s?\b/g;
   private readonly produceGrade = /\b([12])\s+(?:sk(?:ira)?|kl(?:ase)?)\b/g;
   private readonly produceSizeLabel = /\b(?:liel(?:ie|as|i|s)|videj(?:ie|as|i|s))\b/g;
-  private readonly produceDimension = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(?:[-–—]\s*(\d+(?:\.\d+)?)\s*|(\+)\s*)?(mm|cm)(?![\p{L}\d])/gu;
+  private readonly produceDimension = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(?:[-–—/]\s*(\d+(?:\.\d+)?)\s*|(\+)\s*)?(mm|cm)(?![\p{L}\d])/gu;
   // Some loose produce listings give a minimum size like 75+ with the millimetres implied.
   private readonly produceMinimum = /(?<![\p{L}\d.])(\d{2,3})\s*\+(?![\p{L}\d]|\s*(?:mm|cm)\b)/gu;
   private readonly produceSizeCode = /\bc\s*\/?\s*(\d{1,3}(?:\s*[-–—/]\s*\d{1,3}){0,2})(?![\p{L}\d]|\s*[-–—/]\s*\d)/gu;
@@ -152,6 +259,27 @@ export class ProductMatcherService {
     [/\bpudele\b/g, 'bottle'],
   ];
 
+  private readonly weighedGroceryBrands = /\b(?:smiltene|latgale|jaunpils|limbazu|cesvaine|kekava)\b/;
+  private readonly weighedGroceryTypes = /\b(?:siers|skinki)\b/;
+  private readonly weighedPackaging = /\b(?:fas|faset(?:s|a|i|as))\b/;
+  private readonly groceryBeverages = /\b(?:dzeriens|dzeramais udens|mineraludens|kvass|alus|sidrs|kokteil(?:is|i)|nektars|sula|vins)\b/;
+
+  private readonly babyFoodBrands = /\b(?:rudolfs|semper|hipp|holle|milupa|aptamil|kabrita|kubus baby)(?!\p{L})/u;
+  private readonly babyFoodTypes = /\b(?:biezen(?:is|isi)|putra|biezsula|sula|nekt(?:ars)?|piena mais(?:ijums)?)\b/;
+  private readonly babyFoodAge = /(?<![\p{L}\d.])(?:no\s+dz(?:imsanas)?\b\.?|no\s+(\d{1,2})\s*(?:men(?:es(?:iem|i)?)?|m)\b|([1-9])\s*g(?:ad(?:a|i|u))?\.?\s*\+|(\d{1,2})(?:\s*(?:men|m))?\s*\+(?:\s*m\b)?)/gu;
+
+  private readonly diaperBrands = /\b(?:huggies|pampers|moony|libero|sleepy|peppins|happy)\b/;
+  private readonly diaperWord = /\b(?:autinb(?:iks(?:it(?:es|e|em)?)?)?|biks(?:ites)?)\b/;
+  private readonly diaperWeight = /(?<![\p{L}\d.])(?:(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*\+)\s*kg(?!\p{L})/gu;
+
+  private readonly paperProducts = /\b(?:tual(?:etes)?\.?\s+papirs|papira dvieli|kabatlakatini|kosmetiskas salvet(?:es)?|papira salvetes)\b/;
+  private readonly paperLayers = /(?<![\p{L}\d.])(\d{1,2})\s*(?:k(?:artas?)?|sl(?:ani)?)\b\.?/gu;
+  private readonly paperRolls = /\b(\d+)\s*(?:rull(?:i|u|us)|r)\b\.?/g;
+  private readonly washingProducts = /\b(?:vel(?:as)?\.?\s+(?:mazg\p{L}*|mikst\p{L}*|kapsulas|pulveris)|(?:trauku|tr)\.?\s+mazg\p{L}*)\b/u;
+  private readonly washingCount = /(?<![\d.])(\d+)\s*m\.?\s*r\b\.?/g;
+
+  private readonly grocerySingleItems = /\b(?:zobu birste (?:elmex|jordan)|zobu diegs oral b|gaisa atsvaidzinatajs wunderbaum)\b/;
+
   private readonly descriptiveWords = new Set([
     'ar', 'bez', 'balta', 'baltais', 'bio', 'bruns', 'cukurs', 'dabigs', 'dzeriens', 'eko',
     'gazets', 'glazite', 'grauzdets', 'kafija', 'kafijas', 'kapsulas', 'karamele', 'karamelu',
@@ -161,21 +289,21 @@ export class ProductMatcherService {
     'sula', 'sviests', 'tumsa', 'uht', 'vafelu', 'vanilas', 'viskijs',
   ]);
 
-  private readonly alcoholStrength = /(?<!\S)(\d+(?:\.\d+)?)%(?!\s+(?:agave[sn]?|malt|iesala)\b)(?=\s|$)/g;
+  private readonly alcoholStrength = /(?<!\S)(\d+(?:\.\d+)?)%(?!\s+(?:(?:de\s+)?agave[sn]?|malt|iesala)\b)(?=\s|$)/g;
 
   private readonly drinkTypes: readonly (readonly [RegExp, string])[] = [
     [/\b(?:alk )?kokt(?:eil(?:is|i)?)?\b|\bcocktails?\b/g, 'cocktail'],
     [/\b(?:visk(?:ijs|iji)?|whisk(?:e)?ys?)\b/g, 'whisky'],
     [/\b(?:degv(?:in(?:s|i))?|vodka)\b/g, 'vodka'],
     [/\b(?:dzin[si]|gin)\b/g, 'gin'],
-    [/\b(?:rum[si]|rum)\b/g, 'rum'],
+    [/\b(?:rum[si]|rum)\b(?!\s+cask\b)/g, 'rum'],
     [/\b(?:tekil[ae]|tequila)\b/g, 'tequila'],
     [/\b(?:brendij[si]|brandy)\b/g, 'brandy'],
-    [/\b(?:konjak[si]|cognac)\b/g, 'cognac'],
+    [/\b(?:konjak[si]|cognac)\b(?!\s+cask\b)/g, 'cognac'],
     [/\b(?:likier(?:is|i)|liqueur)\b/g, 'liqueur'],
     [/\b(?:vermut[si]|vermouth)\b/g, 'vermouth'],
     [/\b(?:aperitiv[si]|aperitif)\b/g, 'aperitif'],
-    [/\b(?:sampanietis|champagne)\b/g, 'champagne'],
+    [/(?<!(?:fine|grande|petite)\s)\b(?:sampanietis|champagne)\b/g, 'champagne'],
     [/\b(?:dzirkst(?:osais)? vins|dzirkstvins|sparkling wine)\b/g, 'sparkling wine'],
     [/\b(?:baltais vins|baltvins|white wine)\b/g, 'white wine'],
     [/\b(?:sarkanais vins|sarkanvins|red wine)\b/g, 'red wine'],
@@ -185,12 +313,17 @@ export class ProductMatcherService {
   ];
 
   private readonly alcoholPackaging: readonly (readonly [RegExp, string])[] = [
-    [/\b(?:skard(?:a|ene)|can)\b/g, 'tin'],
+    [/\b(?:skard(?:a|ene)?|can|(?:aluminija )?bundza)\b/g, 'tin'],
     [/\b(?:stikla pud(?:ele)?|stikls|pud(?:ele)?)\b/g, 'glass'],
     [/\bpet\b/g, 'pet'],
   ];
 
+  private readonly alcoholGiftBox = /\b(?:ar |with )?(?:(papira|metala|koka)\s+)?(?:(?:davanu )?kast(?:e|i|ite)|gift ?box|gb)\b/g;
+
   private readonly alcoholNameAliases: readonly (readonly [RegExp, string])[] = [
+    [/^(?:gaz vinu (?:sat|satur) dz )?cosmo(?:politan)? diva\b/, 'cosmopolitan diva'],
+    [/^(cosmopolitan diva\b.*) dzirkstoss dzeri(?:ens)?$/, '$1'],
+    [/^(escanza (?:secco|rose)) vina dzeriens$/, '$1'],
     [/\b(?:(?:stiprs|stiprais) )?alk(?:oholiskais)? (?:dz|dzer|dzeriens)\b/g, ' '],
     // "Alus dz." (alus dzēriens): the drink type is already read.
     [/\bdz(?:er(?:iens|ieni)?)?\b/g, ' '],
@@ -199,7 +332,14 @@ export class ProductMatcherService {
     [/\bsuven(?:irs|iri)\b/g, ' '],
     [/\bd o c g\b/g, 'docg'],
     [/\bd o c\b/g, 'doc'],
-    [/\b(\d+) (?:y o|years? old|gadi|gadus)\b/g, '$1 yo'],
+    [/\b(\d+) (?:y|y o|years? old|gadi|gadus|anos)\b/g, '$1 yo'],
+    [/\b(\d+) (?:glass(?:es)?|glazes?|gl)\b/g, '$1glazes'],
+    [/\bv s o p\b/g, 'vsop'],
+    [/\bv s\b/g, 'vs'],
+    [/\bx x o\b/g, 'xxo'],
+    [/\bx o\b/g, 'xo'],
+    [/\b(?:j p|jp) chenet\b/g, 'jp chenet'],
+    [/\bgin (?:ar|un|and) tonic\b/g, 'gin tonic'],
     [/^jack daniels (?:black(?: label)?(?: tennessee)?|tennessee|(?:old )?(?:no|nr) 7(?: brand)?(?: tennessee)?)$/, 'jack daniels'],
     [/\bjack daniels (?:tennessee|ten) (apple|honey|fire)\b/g, 'jack daniels $1'],
     [/^jack daniels (?:ar kolu|ar coca cola|cola)\b/, 'jack daniels coca cola'],
@@ -211,11 +351,27 @@ export class ProductMatcherService {
     [/^monkey shoulder blended malt$/, 'monkey shoulder'],
     [/^monkey shoulder smoke monkey$/, 'monkey shoulder smokey monkey'],
     [/^saaremaa yuz$/, 'saaremaa yuzu'],
+    [/^grangestone rum cask finish$/, 'grangestone rum cask'],
+    [/^hine rare fine champagne$/, 'hine rare vsop'],
+    [/^24 herbs botanic(?:al)? cucumber mint$/, '24 herbs cucumber mint'],
+    [/^pampero selection$/, 'pampero seleccion'],
+    [/^distillers rep contraband navy s$/, 'distillers republic contraband navy strength'],
+    // Both producers use 100% agave throughout these tequila lines.
+    [/^((?:campo azul selecto|rooster rojo)\b.*?) 100% (?:de )?agave\b/, '$1'],
+    [/^tinner bros viskija\b/, 'tinner bros'],
+    [/^(tinner bros .+) viskija$/, '$1'],
+    [/^dalkowski duo ar mango un marakujas garsu$/, 'dalkowski duo mango marakujas'],
+    [/^cesu (?=bruza\b)/, ''],
+    [/^magners original irish$/, 'magners original'],
+    [/^rekorderlig waterlemon citrus$/, 'rekorderlig watermelon citrus'],
+    [/^abavas abols ar greipfrutu$/, 'abavas ziemelu abols ar greipfrutu'],
+    [/^abavas ziemelu abolu (?:un )?greipf(?:rutu)?$/, 'abavas ziemelu abols ar greipfrutu'],
+    [/^hartwall original long drink gin orange$/, 'hartwall original long drink orange'],
   ];
 
   private readonly alcoholDescriptiveWords = new Set([
     'aged', 'alkoholisks', 'balts', 'baltais', 'bezalkoholisks', 'blended', 'dark', 'dry',
-    'extra', 'gaiss', 'gaisais', 'izturets', 'malt', 'original', 'originalais', 'premium', 'red',
+    'extra', 'gaiss', 'gaisais', 'giftbox', 'izturets', 'malt', 'original', 'originalais', 'premium', 'red',
     'sauss', 'salds', 'saldais', 'single', 'standard', 'sweet', 'tumss', 'tumsais', 'white',
     'wine', 'vins',
   ]);
@@ -225,7 +381,10 @@ export class ProductMatcherService {
   private readonly pharmacyCount = /(?<![\p{L}\d.])(?:n\s?(\d+)|(\d+)\s*(?:gab|gb))(?![\p{L}\d])/gu;
   // "60 kapsulas" counts only when the listing has no "N60" or "60 gab." ("Daleron Cold 3 tabletes, 12 gab.").
   // "Omega 3 kapsulas" and "Omega 3-6-9 kapsulas" name the fatty acids, not the count.
-  private readonly pharmacyItemCount = /(?<![\p{L}\d.])(?<!omega\s*-?\s*)(?<!\d\s*-\s*)(\d+)\s+(?:(?:mikstas|koslajamas|cietas|apvalkotas)\s+)?(?:kapsulas|capsules|tabletes|tabl|pastilas|zelejkonfektes|gumijas konfektes|supozitoriji|pacinas|maisini)(?![\p{L}\d])/gu;
+  private readonly pharmacyItemCount = /(?<![\p{L}\d.])(?<!omega\s*-?\s*)(?<!\d\s*-\s*)(\d+)\s+((?:(?:mikstas|koslajamas|cietas|apvalkotas|putojosas|sukajamas)\s+)*(?:kapsulas|kaps|capsules|tabletes|tabl|pastilas|zelejkonfektes|gumijas konfektes|supozitoriji|pacinas|maisini|ampulas|plaksteri|salvetes|prezervativi))(?![\p{L}\d])/gu;
+  private readonly pharmacyDevice = /^(?:b[.\s]*well|evolu|omron|microlife)\b.*\b(?:termometrs|tonometrs|asinsspiediena meritajs)\b/;
+  private readonly pharmacyDeviceModel = /\b(?:med|pro|wf|wt|th|dmt|bp|m)[\p{Pd}\s]*\d+\b|^evolu\b.*\b(?:soft|simple|livo|automatic)\b/u;
+  private readonly pharmacyContainer = /\b(ampul(?:as|a|u)|pudelit(?:es|e|u))\b/g;
   private readonly pharmacyForms: readonly (readonly [RegExp, string])[] = [
     [/\b(?:kapsul(?:as|a|u)|kaps|capsules?)\b/g, 'capsule'],
     [/\b(?:tablet(?:es|e|u)|tabl)\b/g, 'tablet'],
@@ -244,9 +403,10 @@ export class ProductMatcherService {
     [/\bgranulas\b/g, 'granules'],
   ];
   // A strength per millilitre or gram ("200 mg/5 ml", "50mg/g"), not a pack size.
-  private readonly pharmacyConcentration = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(mg|mcg|μg|g)\s*\/\s*(\d+(?:\.\d+)?)?\s*(ml|g)(?![\p{L}\d])/gu;
+  private readonly pharmacyConcentration = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(mg|mcg|μg|ug|g)\s*\/\s*(\d+(?:\.\d+)?)?\s*(ml|g)(?![\p{L}\d])/gu;
   // A dose only some shops give ("1000mg", "500mg EPA/250mg DHA").
   private readonly pharmacyDose = /(?<![\p{L}\d.])(\d+(?:\.\d+)?)\s*(mg|mcg|μg|ug)(?:\s+(epa|dha))?(?![\p{L}\d])/gu;
+  private readonly pharmacyStrength = new RegExp(`${this.pharmacyConcentration.source}|${this.pharmacyDose.source}`, 'gu');
   // "Ar augļu garšu", "(dabīga garša)", "persiku-mango garšu", "Ar Apelsīnu un Citrona Garšu".
   private readonly pharmacyFlavor = /(?:\bar\s+)?(\p{L}+(?:\s*-\s*\p{L}+|\s+un\s+\p{L}+)?)\s+gars(?:u|a|as)\b/gu;
   // English flavour words some brands keep in the product name ("Lysi Omega-3 Lemon").
@@ -255,6 +415,27 @@ export class ProductMatcherService {
   private readonly pharmacyFlavorWords = /\b(?:apelsinu|citronu|zemenu|avenu|kirsu|mellenu)\b/g;
   private readonly pharmacyFishOil = /\b(?:zivju ell(?:a|as|u)|fish oil)\b/g;
   private readonly pharmacyNoise = /\b(?:mikstas|koslajamas|cietas|apvalkotas|arstnieciskais|iekskigai lietosanai|iekskigi lietojama skiduma pagatavosanai|izsmidzinams (?:lidzeklis|skidrums)|pacin(?:as|a)|taukskab(?:es|em)|uztura bagatinataj(?:s|i)|vit(?:amin(?:s|i|u|iem)?)?)\b/g;
+  private readonly pharmacyTitleAliases: readonly (readonly [RegExp, string])[] = [
+    // The percentage-to-strength conversions apply to the named formulations.
+    [/^(fluditec(?: sirups)?)\s+2\s*%/, '$1 20 mg/ml'],
+    [/^(fluditec(?: sirups)?)\s+5\s*%/, '$1 50 mg/ml'],
+    [/^fenistil gels\s+0\.1\s*%/, 'fenistil gels 1 mg/g'],
+    [/^fenistil\s+0\.1\s*%(?=[\s,]+gels\b)/, 'fenistil 1 mg/g'],
+    [/^(otrivin(?: menthol)?(?: deguna (?:aerosols|pilieni))?)\s+0\.1\s*%/, '$1 1 mg/ml'],
+    [/^(otrivin(?: deguna (?:aerosols|pilieni))?)\s+0\.05\s*%/, '$1 0.5 mg/ml'],
+    [/^otrivin menthol deguna aerosols(?=,?\s+\d+(?:\.\d+)?\s*ml\b)/, 'otrivin menthol 1 mg/ml deguna aerosols'],
+    [/^acc (100|200)(?=\s+pulveris\b)/, 'acc $1 mg'],
+    [/^(acc (?:100|200)\s*mg)\s+pacinas\b/, '$1 pulveris pacinas'],
+    [/^(flavamed (?:15|30)\s*mg\s*\/\s*5\s*ml)\s+skidums iekskigai lietosanai\b/, '$1 sirups'],
+    [/^((?:kreon|mezym)\s+\d{1,2})\s+(\d{3})(?=\s*v\b)/, '$1$2'],
+    [/^((?:kreon|mezym) \d{4,5}) v\b/, '$1'],
+    [/^(magnesium diasporal) (295\.7|400)(?!\s*mg\b)(?=\s|\()/, '$1 $2 mg'],
+    [/^(magnesium diasporal extra direkt) 400(?=\s+\(magnijs\)|\s+apelsinu|[,\s]+n\d)/, '$1 400 mg'],
+    [/^(formula vitale c(?: vitamins)?) 1000(?=\s+prolong\b)/, '$1 1000 mg'],
+    [/^nateo d forte(?=\s+pilieni\b)/, 'nateo d forte 1000 sv'],
+    [/^(liveo pilieni (?:pienskabo un bifidobakteriju )?)suspensija ella\b/, '$1ella'],
+  ];
+  private readonly pharmacyNeedsStrength = /^(?:fluditec|otrivin(?: menthol)?(?: deguna)?)$/;
   private readonly pharmacyNameAliases: readonly (readonly [RegExp, string])[] = [
     [/\bolimplabs\b/g, 'olimp labs'],
     [/^ap\b/, 'aptiekas produkcija'],
@@ -264,6 +445,30 @@ export class ProductMatcherService {
     [/\bnutricia (?=nutridrink\b)/g, ''],
     // Plain Möller's fish oil is their Omega-3 oil, which some shops name in full.
     [/^mollers$/, 'mollers omega 3'],
+    [/^ibumax ibuprofens?$/, 'ibumax'],
+    [/^neo angin (?:sukajamas )?bez cukura(?: sukajamas)?$/, 'neo angin bez cukura'],
+    [/^deep relief gel$/, 'deep relief'],
+    [/^livol multi (?:family )?visai gimenei$/, 'livol multi family'],
+    [/^liveo kids maisini$/, 'liveo kids'],
+    [/^bioderma atoderm nutritive(?: (?:barojoss|sejas))?$/, 'bioderma atoderm nutritive'],
+    [/^bioderma sebium hydra(?: sejas)?$/, 'bioderma sebium hydra'],
+    [/^eucerin (?:attiros[as]? )?(?:sejas )?toniks dermatoclean$/, 'eucerin dermatoclean toniks'],
+    [/^eucerin dermatoclean sejas toniks$/, 'eucerin dermatoclean toniks'],
+    [/\bcumlaude lab\b/g, 'cumlaude'],
+    [/\blifestyles? (?=(?:prezervativi )?skyn\b)/g, ''],
+    [/\bskyn original\b/g, 'skyn'],
+    [/^bioderma (?:(?:dusas|attirosa) ella(?: loti sausai adai)? )?atoderm huile de douche(?: (?:attirosa|dusas) ella)?$/, 'bioderma atoderm huile de douche'],
+    [/^bioderma atoderm gel douche dusas zeleja$/, 'bioderma atoderm dusas zeleja'],
+    [/^bioderma (?:saules aizsargkrems )?photoderm spot age spf50\+(?: saules aizsarglidzeklis)?$/, 'bioderma photoderm spot age spf50+'],
+    [/^la roche posay (?:atjaunojoss )?(?:roku )?cicaplast mains(?: roku)?$/, 'la roche posay cicaplast mains'],
+    [/^la roche posay mitrinoss sejas jutigai adai toleriane sensitive$/, 'la roche posay toleriane sensitive sejas'],
+    [/^(placenta xivitae\b.*?)\bar (?:biotehnologisko )?placentu (?=(?:matu izkrisanas noversanai|pret matu izkrisanu)\b)/, '$1'],
+    [/^(babe (?=.*\bpediatric\b).*?)\s+(?:bernu|berniem)\b/, '$1'],
+    [/^bubchen bernu sliktiem laika apstakliem$/, 'bubchen sliktiem laika apstakliem'],
+    [/\brepair and protect\b/g, 'repair protect'],
+    [/^aptamil pepti syneo piena maisijums no dzimsanas$/, 'aptamil pepti syneo no dzimsanas'],
+    [/^(testera\b.*?)\b(?:atrai noteiksanai|atrais noteiksanas|noteiksanas)\b/, '$1'],
+    [/^lauma medical saturosa josta mugurai(?: mod 111)? (xs|s|m|l|xl|xxl)(?: izmers)?$/, 'lauma medical saturosa josta mugurai mod 111 $1'],
   ];
   // Words that do not tell one product from another on their own, including
   // active substances that several makers sell ("Paracetamol 500 mg N20").
@@ -332,7 +537,10 @@ export class ProductMatcherService {
       return null;
     }
 
-    const title = product.name
+    const spirit = isShopOfType(product.id, 'spirit');
+    // Alcohol shops use uppercase GB for gift box, including after an age ("Torres 10 GB").
+    const sourceTitle = spirit ? product.name.replace(/\bGB\b/g, 'giftbox') : product.name;
+    const title = sourceTitle
       // Apostrophes come in many forms ("Daniel's", "Daniel’s", "Daniel´s", "Daniel‘s").
       // Drop them before NFKD, which would turn the acute accent ´ into a space.
       .replace(/(?<=\p{L})['’ʼ`´‘′](?=\p{L})/gu, '')
@@ -345,7 +553,22 @@ export class ProductMatcherService {
     if (isShopOfType(product.id, 'pharmacy')) {
       return this.identifyPharmacy(product, title);
     }
-    const packs = Array.from(title.matchAll(this.pack));
+    const grocery = isShopOfType(product.id, 'grocery');
+    if (grocery && this.diaperBrands.test(title) && this.diaperWord.test(title)) {
+      return this.identifyDiaper(product, title);
+    }
+    const babyFood = grocery && this.babyFoodBrands.test(title) && this.babyFoodTypes.test(title);
+    const ages = babyFood ? new Set(Array.from(title.matchAll(this.babyFoodAge), ([, fromMonths, years, months]) =>
+      years ? Number(years) * 12 : Number(fromMonths ?? months ?? 0))) : undefined;
+    if (ages && ages.size > 1) {
+      return null;
+    }
+    const household = grocery ? this.readHouseholdPack(title) : undefined;
+    if (household === null) {
+      return null;
+    }
+    const packTitle = babyFood ? title.replace(this.babyFoodAge, ' ') : household?.title ?? title;
+    const packs = Array.from(packTitle.matchAll(this.pack));
     if (packs.length > 2) {
       return null;
     }
@@ -354,9 +577,9 @@ export class ProductMatcherService {
       return null;
     }
 
-    const unpackedTitle = title.replace(this.pack, ' ');
+    const unpackedTitle = packTitle.replace(this.pack, ' ');
     let name = this.normalizeNameWords(unpackedTitle);
-    if (isShopOfType(product.id, 'spirit')) {
+    if (spirit) {
       return packs.length === 1 && pack?.unit === 'ml'
         ? this.identifyAlcohol(product, name, pack)
         : null;
@@ -374,9 +597,12 @@ export class ProductMatcherService {
     if (/\bgrieku\b/.test(name) && /\bjogurts\b/.test(name)) {
       name = this.normalizeGreekYogurt(name);
     }
+    if (babyFood) {
+      name = this.normalizeBabyFood(name);
+    }
 
     const additional = packs.length === 2 && pack
-      ? this.readAdditionalMeasure(title, name, pack, packs)
+      ? this.readAdditionalMeasure(packTitle, name, pack, packs)
       : undefined;
     if (packs.length === 2 && !additional) {
       return null;
@@ -387,12 +613,21 @@ export class ProductMatcherService {
         return produce;
       }
     }
-    if (!pack) {
+    const weighed = !pack && this.isWeighedGrocery(product, name);
+    const singleItem = !pack && this.grocerySingleItems.test(name);
+    if (!pack && !weighed && !singleItem) {
       return null;
     }
 
     const packaging = new Set<string>();
-    if (pack.unit === 'ml' && /\bdzeriens\b/.test(name)) {
+    if (weighed) {
+      name = name.replace(/\b(?:kg|sver(?:ams|ama|ami)?)\b/g, ' ')
+        .replace(this.weighedPackaging, () => {
+          packaging.add('prepacked');
+          return ' ';
+        });
+    }
+    if (pack?.unit === 'ml' && this.groceryBeverages.test(name)) {
       name = name
         .replace(/\s+d$/, '')
         .replace(/\b(?:sk|skd|skard(?:a|ene)?)\b/g, () => {
@@ -401,6 +636,10 @@ export class ProductMatcherService {
         })
         .replace(/\bpet\b/g, () => {
           packaging.add('pet');
+          return ' ';
+        })
+        .replace(/\bstikla\b(?!\s+pud)/g, () => {
+          packaging.add('glass');
           return ' ';
         });
     }
@@ -419,6 +658,9 @@ export class ProductMatcherService {
     if (percentage !== undefined) {
       name = name.replace(this.percentage, ' ');
     }
+    if (percentage === '9' && /\bbiezpiens\b/.test(name)) {
+      name = name.replace(/\bpilnpiena\b/g, ' ');
+    }
     const numbers = /\bolas\b/.test(name) ? [] : Array.from(name.matchAll(this.productNumber));
     const productNumber = numbers.length === 1 ? numbers[0][1] : undefined;
     if (productNumber !== undefined) {
@@ -427,24 +669,118 @@ export class ProductMatcherService {
 
     const nameWords: string[] = name.match(/\p{L}+/gu) ?? [];
     const hasSpecificName = nameWords.some((word) => word.length > 2 && !this.descriptiveWords.has(word))
-      || (nameWords.includes('piens') && nameWords.includes('baltais'));
+      || (nameWords.includes('baltais') && (nameWords.includes('piens') || nameWords.includes('kefirs')));
     if (nameWords.length < 2 || !hasSpecificName) {
       return null;
     }
     const tokens = this.nameTokens(name);
+    const basis = additional?.pack ?? pack ?? (weighed ? 'perKg' : 'perPiece');
     return {
       product,
-      key: JSON.stringify(['product', tokens, additional?.pack ?? pack]),
+      key: JSON.stringify(['product', tokens, basis]),
       kind: 'product',
       tokens,
-      similarityKey: JSON.stringify(['product', additional?.pack ?? pack]),
+      similarityKey: JSON.stringify(['product', basis]),
       variant: {
         packaging: packaging.values().next().value,
         volume: additional?.volume,
         drainedWeight: additional?.drainedWeight,
         percentage,
         productNumber,
+        babyAgeMonths: ages?.values().next().value,
+        layers: household?.layers,
+        washes: household?.washes,
       },
+    };
+  }
+
+  private isWeighedGrocery(product: ProductDto, name: string): boolean {
+    const unitPrice = typeof product.pricePerUnit === 'string' ? product.pricePerUnit.trim() : '';
+    const pricePerKg = /\/\s*kg\s*$/i.test(unitPrice);
+    return this.weighedGroceryTypes.test(name) && this.weighedGroceryBrands.test(name)
+      && (/\bkg\b/.test(name) ? !unitPrice || pricePerKg : this.weighedPackaging.test(name) && pricePerKg);
+  }
+
+  private normalizeBabyFood(name: string): string {
+    if (!/\bbez\b/.test(name)) {
+      name = name.replace(/\b(?:ar|un)\b/g, ' ');
+    }
+    if (/\brudolfs\b/.test(name)) {
+      name = name.replace(/\bbiezsula\b/g, 'sula')
+        .replace(/\b(jera|cala|liellopa) g\b/g, '$1 gala');
+    }
+    return name.replace(/\bstrogonovs\b/g, 'stroganovs');
+  }
+
+  private readHouseholdPack(title: string): { title: string; layers?: number; washes?: number } | null | undefined {
+    if (this.paperProducts.test(title)) {
+      const layers = new Set(Array.from(title.matchAll(this.paperLayers), ([, count]) => Number(count)));
+      if (layers.size > 1) {
+        return null;
+      }
+      return {
+        title: title.replace(this.paperLayers, ' ').replace(this.paperRolls, ' $1 gab '),
+        layers: layers.values().next().value,
+      };
+    }
+    if (!this.washingProducts.test(title)) {
+      return undefined;
+    }
+    const washes = new Set(Array.from(title.matchAll(this.washingCount), ([, count]) => Number(count)));
+    if (washes.size > 1) {
+      return null;
+    }
+    const [count] = washes;
+    const cleaned = title.replace(this.washingCount, ' ').replace(/(?<=\p{L})(\d+\s*(?:gab|gb)\b)/gu, ' $1');
+    const solidDoses = /\b(?:kapsulas|kaps|tabletes|tab)\b/.test(cleaned);
+    const packs = solidDoses ? Array.from(cleaned.matchAll(this.pack), (match) => this.readPack(match)) : [];
+    const [listedPack] = packs;
+    if (count !== undefined && listedPack?.unit === 'pieces' && listedPack.count * listedPack.amount !== count * 1000) {
+      return null;
+    }
+    return {
+      title: count !== undefined && solidDoses && !packs.length ? `${cleaned} ${count}gab` : cleaned,
+      washes: count,
+    };
+  }
+
+  private identifyDiaper(product: ProductDto, title: string): ProductMatchCandidate | null {
+    const weights = Array.from(title.matchAll(this.diaperWeight));
+    if (weights.length > 1) {
+      return null;
+    }
+    const packTitle = title.replace(this.diaperWeight, ' ');
+    const packs = Array.from(packTitle.matchAll(this.pack));
+    const pack = packs[0] && this.readPack(packs[0]);
+    if (packs.length !== 1 || pack?.unit !== 'pieces') {
+      return null;
+    }
+
+    const name = this.normalizeNameWords(packTitle.replace(this.pack, ' ').replace(/(\d)\s*\+/g, '$1 plus'))
+      .replace(this.diaperWord, (word) => word.startsWith('autin') ? 'autinbiksites' : 'biksites')
+      .replace(/\b(?:s|izmers) (?=\d\b)/g, '')
+      .replace(/\bpampers (?:prem|pc)\b/g, 'pampers premium care');
+    if (!/\b(?:[0-9]|midi|maxi|mini|xl|xxl|newborn)\b/.test(name)) {
+      return null;
+    }
+
+    const weight = weights[0];
+    const sizeRange = weight ? {
+      minimum: Number(weight[1] ?? weight[3]),
+      maximum: weight[2] ? Number(weight[2]) : null,
+    } : undefined;
+    if (sizeRange && (!Number.isFinite(sizeRange.minimum)
+      || (sizeRange.maximum !== null && (!Number.isFinite(sizeRange.maximum) || sizeRange.maximum < sizeRange.minimum)))) {
+      return null;
+    }
+    const valuePack = /\b(?:vp|value pack)\b/;
+    const titleWithoutPackType = name.replace(valuePack, ' ');
+    return {
+      product,
+      key: JSON.stringify(['diaper', this.nameTokens(titleWithoutPackType), pack]),
+      kind: 'product',
+      sizeRange,
+      variant: { packaging: valuePack.test(name) ? 'value' : undefined },
     };
   }
 
@@ -457,7 +793,14 @@ export class ProductMatcherService {
     name = name.replace(this.alcoholStrength, ' ');
 
     const types = new Set<string>();
+    if (/\b(?:long drink|gin (?:ar |un |and )?tonic)\b/.test(name)) {
+      types.add('cocktail');
+    }
     for (const [pattern, type] of this.drinkTypes) {
+      // In a cocktail name, a spirit such as gin can identify the recipe.
+      if (types.has('cocktail') && type !== 'cocktail') {
+        continue;
+      }
       name = name.replace(pattern, () => {
         types.add(type);
         return ' ';
@@ -470,13 +813,25 @@ export class ProductMatcherService {
         return ' ';
       });
     }
-    if (types.size > 1 || packages.size > 1) {
+    const giftBoxMaterials = new Set<string>();
+    // Keep gift-box and plain-bottle identities distinct.
+    name = name.replace(this.alcoholGiftBox, (_match, material: string | undefined) => {
+      if (material) {
+        giftBoxMaterials.add(material);
+      }
+      return ' giftbox ';
+    });
+    if (types.size > 1 || packages.size > 1 || giftBoxMaterials.size > 1) {
       return null;
     }
 
     name = name.trim().replace(/\s+/g, ' ');
     for (const [pattern, replacement] of this.alcoholNameAliases) {
       name = name.replace(pattern, replacement).trim();
+    }
+    // Jim Beam Black at 45% carries the seven-year age statement.
+    if (strength === 45 && name === 'jim beam black') {
+      name = 'jim beam black 7 yo';
     }
     const words = name.match(/\p{L}+/gu) ?? [];
     if (!words.some(word => word.length > 2 && !this.descriptiveWords.has(word) && !this.alcoholDescriptiveWords.has(word))) {
@@ -491,20 +846,31 @@ export class ProductMatcherService {
       tokens,
       similarityKey: JSON.stringify(['alcohol', pack]),
       strength,
-      variant: { drinkType: types.values().next().value, packaging: packages.values().next().value },
+      variant: {
+        drinkType: types.values().next().value,
+        packaging: packages.values().next().value,
+        giftBoxMaterial: giftBoxMaterials.values().next().value,
+      },
     };
   }
 
-  /**
-   * Supplements and medicines: the brand and product words must agree, and the
-   * pack must hold the same number of capsules or the same volume. A dose,
-   * flavour, form or "zivju eļļa" that only some shops give is a detail that
-   * may be missing, like a fat percentage in groceries.
-   */
+  /** Match the branded product and pack while preserving strength and formulation details. */
   private identifyPharmacy(product: ProductDto, title: string): ProductMatchCandidate | null {
-    const doses = Array.from(title.matchAll(this.pharmacyConcentration), ([, amount, unit, per, perUnit]) =>
-      `${Number(amount)}${unit === 'μg' ? 'mcg' : unit}/${per ? Number(per) : ''}${perUnit}`);
-    const text = title.replace(this.pharmacyConcentration, ' ');
+    for (const [pattern, replacement] of this.pharmacyTitleAliases) {
+      title = title.replace(pattern, replacement);
+    }
+
+    const strengths = [...title.matchAll(this.pharmacyStrength)];
+    if (strengths.some(([, , , per]) => per !== undefined && Number(per) === 0)) {
+      return null;
+    }
+    const doses = strengths.map(([, amount, unit, per, perUnit, dose, doseUnit, part]) => {
+      if (perUnit) {
+        return `${this.pharmacyMilligrams(amount, unit) / Number(per ?? 1)}mg/${perUnit}`;
+      }
+      return `${this.pharmacyMilligrams(dose, doseUnit)}mg${part ? ` ${part}` : ''}`;
+    });
+    const text = title.replace(this.pharmacyStrength, ' ');
     const volumes = Array.from(text.matchAll(this.pack)).filter((match) => this.readPack(match)?.unit !== 'pieces');
     const explicitCounts = Array.from(text.matchAll(this.pharmacyCount), ([, n, pieces]) => Number(n ?? pieces));
     const itemCount = !explicitCounts.length;
@@ -521,7 +887,9 @@ export class ProductMatcherService {
       return null;
     }
     const volume = volumes[0] && this.readPack(volumes[0]);
-    const [count] = counts;
+    // These named devices are sold individually. An inferred count requires an exact name match.
+    const singleDevice = !counts.length && !volume && this.pharmacyDevice.test(text) && this.pharmacyDeviceModel.test(text);
+    const [count = singleDevice ? 1 : undefined] = counts;
     let pack: ProductPack;
     if (volume) {
       if (count !== undefined && volume.count !== 1) {
@@ -534,10 +902,11 @@ export class ProductMatcherService {
       return null;
     }
 
-    let name = text.replace(this.pack, ' ').replace(itemCount ? this.pharmacyItemCount : this.pharmacyCount, ' ');
-    doses.push(...Array.from(name.matchAll(this.pharmacyDose), ([, amount, unit, part]) =>
-      `${Number(amount)}${unit === 'μg' || unit === 'ug' ? 'mcg' : unit}${part ? ` ${part}` : ''}`));
-    name = name.replace(this.pharmacyDose, ' ');
+    let name = text.replace(this.pack, ' ');
+    name = itemCount ? name.replace(this.pharmacyItemCount, ' $2 ') : name.replace(this.pharmacyCount, ' ');
+    if (forms.has('drops') || forms.has('spray')) {
+      name = name.replace(/\b((?:pilieni|aerosols|sprejs)[\s,]*(?:iekskigai lietosanai[\s,]*)?)skidums\b/g, '$1');
+    }
     const flavors = new Set(Array.from(name.matchAll(this.pharmacyFlavor), ([, words]) => words
       .split(/[\s-]+/)
       .filter((word) => word !== 'un')
@@ -562,6 +931,14 @@ export class ProductMatcherService {
       fishOil = 'yes';
       return ' ';
     });
+    const containers = new Set<string>();
+    name = name.replace(this.pharmacyContainer, (container) => {
+      containers.add(container.startsWith('ampul') ? 'ampoule' : 'bottle');
+      return ' ';
+    });
+    if (containers.size > 1) {
+      return null;
+    }
     for (const [pattern] of this.pharmacyForms) {
       name = name.replace(pattern, ' ');
     }
@@ -572,8 +949,10 @@ export class ProductMatcherService {
       // International units: "4000SV", "SV4000", "2000 IU" all keep just the number.
       .replace(/\b(?:sv|iu|tv)\s*(?=\d)/g, ' ')
       .replace(/(?<=\d)\s*(?:sv|iu|tv)\b/g, ' ');
-    // Keep vitamin names such as D3, K2 and B12 together; split "Omega3" into "omega 3".
-    name = (name.match(/(?<!\p{L})[a-z]\d{1,2}(?!\d)|\p{L}+|\d+(?:\.\d+)?/gu) ?? []).join(' ');
+    // Keep vitamin names, stated percentages and SPF grades together.
+    name = (name.match(/\bspf\s*\d+(?:\s*\+)?|(?<!\p{L})[a-z]\d{1,2}(?!\d)|\p{L}+|\d+(?:\.\d+)?(?:\s*%)?/gu) ?? [])
+      .map((word) => word.replace(/\s+/g, ''))
+      .join(' ');
     for (const [pattern, replacement] of this.pharmacyNameAliases) {
       name = name.replace(pattern, replacement);
     }
@@ -582,7 +961,8 @@ export class ProductMatcherService {
 
     const words = name.split(/\s+/).filter(Boolean);
     // A medicine is often just its brand with a dose or form ("NUROFEN 200 mg tabletes N12").
-    if ((words.length < 2 && !doses.length && !forms.size)
+    if ((this.pharmacyNeedsStrength.test(name) && (!doses.length || !forms.size))
+      || (words.length < 2 && !doses.length && !forms.size)
       || !words.some((word) => word.length > 2 && /^\p{L}+$/u.test(word) && !this.pharmacyDescriptiveWords.has(word))) {
       return null;
     }
@@ -592,14 +972,23 @@ export class ProductMatcherService {
       key: JSON.stringify(['pharmacy', tokens, pack]),
       kind: 'pharmacy',
       tokens,
-      similarityKey: JSON.stringify(['pharmacy', pack]),
+      similarityKey: singleDevice ? undefined : JSON.stringify(['pharmacy', pack]),
       variant: {
         form: forms.values().next().value,
-        dose: doses.length ? doses.sort().join(' + ') : undefined,
+        dose: doses.length ? doses.join(' + ') : undefined,
         flavor: flavors.values().next().value,
         fishOil,
+        packaging: containers.values().next().value,
       },
     };
+  }
+
+  private pharmacyMilligrams(amount: string, unit: string): number {
+    const value = Number(amount);
+    if (unit === 'g') {
+      return value * 1000;
+    }
+    return unit === 'mg' ? value : value / 1000;
   }
 
   private nameTokens(name: string): string[] {
@@ -661,9 +1050,11 @@ export class ProductMatcherService {
       }
     }
 
-    const preservedVegetable = /\b(?:gurki|gurkisi|tomati|kaposti|bietes|olivas|pupinas)\b/.test(name)
-      && /\b(?:marineti|marinetas|skabeti|saliti|konserveti)\b/.test(name);
-    if (preservedVegetable && separator === '/' && first.unit === 'g' && second.unit === 'g'
+    const preservedVegetable = /\b(?:gurki|gurkisi|tomati|kaposti|bietes|olivas|pupinas|zirnisi|kukuruza)\b/.test(name)
+      && /\b(?:marineti|marinetas|skabeti|saliti|konserveti|konserveta)\b/.test(name);
+    const preservedFish = /\b(?:silku|bretlinu) filej(?:a|as)\b/.test(name)
+      || (/\b(?:tuncis|tunca|sardines)\b/.test(name) && /\b(?:sava sula|ella|konserveti|konservets)\b/.test(name));
+    if ((preservedVegetable || preservedFish) && separator === '/' && first.unit === 'g' && second.unit === 'g'
       && second.amount < first.amount) {
       return { pack: first, drainedWeight: second.amount };
     }
@@ -715,6 +1106,7 @@ export class ProductMatcherService {
       .replace(/\bvinog\b/g, 'vinogas')
       .replace(/\b(?:mazie|mazas|mazs)\b/g, 'mini')
       .replace(/\b(?:asorti|maisijums)\b/g, 'mix')
+      .replace(/\b(?:saldie kartupeli )?batates\b/g, 'kartupeli saldie')
       .replace(/\b(?:eco|eko|biologiski|biologiskie)\b/g, 'bio')
       .replace(/\bcherry\b/g, 'kirsu')
       .replace(/\b(sarkan|dzelten|zal|oranz|violet|tums|gais|balt)(?:ais|ie|a|as)\b/g, '$1i')
@@ -751,7 +1143,7 @@ export class ProductMatcherService {
     };
   }
 
-  private readProduceSize(measure?: RegExpMatchArray, minimum?: RegExpMatchArray): ProduceSizeRange | undefined {
+  private readProduceSize(measure?: RegExpMatchArray, minimum?: RegExpMatchArray): ProductSizeRange | undefined {
     if (measure) {
       const [, lower, upper, openEnded, unit] = measure;
       const factor = unit === 'cm' ? 10 : 1;
@@ -890,12 +1282,16 @@ export class ProductMatcherService {
     if (a.kind !== b.kind || !a.tokens || !b.tokens) {
       return false;
     }
-    if (a.strength !== undefined || b.strength !== undefined) {
+    if (a.strength !== b.strength) {
       if (a.strength === undefined || b.strength === undefined) {
         return false;
       }
       // Shops round wine to the half percent and beer to a few tenths.
-      const tolerance = Math.min(a.strength, b.strength) >= 8 ? 0.5 : 0.3;
+      const type = a.variant.drinkType ?? b.variant.drinkType;
+      const wine = type === 'champagne' || type?.endsWith(' wine');
+      const tolerance = wine || type === 'beer'
+        ? (Math.min(a.strength, b.strength) >= 8 ? 0.5 : 0.3)
+        : 0;
       if (Math.abs(a.strength - b.strength) > tolerance + 1e-9) {
         return false;
       }

@@ -445,6 +445,94 @@ describe('ProductMatcherService', () => {
     expect(groupedOffers([twoBottles, largeBottle])).toEqual([[twoBottles], [largeBottle]]);
   });
 
+  it('matches different gift-box labels and keeps plain bottles and conflicting box materials separate', () => {
+    const gift = offer(10, 'Torres 10 GB, Brendijs, 38%, 0.7L');
+    const paper = offer(12, 'Torres 10 0,7 L, Papīra kaste, 38%');
+    const plain = offer(14, 'Torres 10 38% 70cl');
+    const metal = offer(13, 'Brendijs Torres 10 metāla kastē 38%, 0.7l, 38%');
+
+    expect(groupedOffers([gift, paper, plain])).toEqual([[gift, paper], [plain]]);
+    expect(groupedOffers([paper, metal])).toEqual([[paper], [metal]]);
+  });
+
+  it('recognizes glass counts in gift sets and preserves the number of glasses', () => {
+    const single = offer(14, 'Glenfiddich 12YO 40% 70cl GB+1glass');
+    const singleOther = offer(12, 'Glenfiddich 12YO + 1 glāze 0,7 L, Papīra kaste, 40%');
+    const double = offer(13, 'Viskijs Glenfiddich 12YO + 2 glāzes kastē 40%, 0.7l, 40%');
+
+    expect(groupedOffers([single, singleOther, double])).toEqual([[single, singleOther], [double]]);
+  });
+
+  it('recognizes whisky cask finishes and cognac regions', () => {
+    const whisky = offer(10, 'Grangestone Rum Cask, Viskijs, 40%, 0.7L');
+    const whiskyOutlet = offer(13, 'Viskijs Grangestone Rum Cask Finish 40%, 0.7l, 40%');
+    const otherFinish = offer(13, 'Viskijs Grangestone Sherry Cask Finish 40%, 0.7l, 40%');
+    const cognac = offer(10, 'Hine Rare VSOP, Konjaks, 40%, 0.7L');
+    const cognacOther = offer(14, 'Hine Rare Fine Champagne Cognac 40% 70cl');
+    const cognacGift = offer(12, 'Hine Rare Fine Champagne box konjaks 0,7L, Papīra kaste, 40%');
+
+    expect(groupedOffers([whisky, cognac, whiskyOutlet, otherFinish, cognacOther, cognacGift]))
+      .toEqual([[whisky, whiskyOutlet], [cognac, cognacOther], [otherFinish], [cognacGift]]);
+  });
+
+  it('normalizes age and grade abbreviations and preserves explicit age and grade differences', () => {
+    const bourbon = offer(12, 'Jim Beam Black 0,7 L, 45%');
+    const sevenYear = offer(13, 'Viskijs Jim Beam Black 7Y 45%, 0.7l, 45%');
+    const eightYear = offer(14, 'Jim Beam Black 8YO 45% 70cl');
+    const cognac = offer(10, 'Camus Borderies XO, Konjaks, 40%, 0.7L');
+    const dotted = offer(13, 'Konjaks Camus X.O. Borderies 40%, 0.7l, 40%');
+    const vsop = offer(14, 'Camus Borderies V.S.O.P. 40% 70cl');
+
+    expect(groupedOffers([bourbon, sevenYear, eightYear, cognac, dotted, vsop]))
+      .toEqual([[bourbon, sevenYear], [eightYear], [cognac, dotted], [vsop]]);
+  });
+
+  it('matches verified agave wording within tequila lines and keeps the tequila editions distinct', () => {
+    const reposado = offer(10, 'Campo Azul Selecto Reposado, Tekila, 40%, 0.7L');
+    const reposadoVynoteka = offer(12, 'Campo Azul Selecto Reposado 100% Agave 0,7 l, 40%');
+    const blanco = offer(10, 'Campo Azul Selecto Blanco, Tekila, 40%, 0.7L');
+    const blancoVynoteka = offer(12, 'Campo Azul Selecto Blanco 100% de Agave 0,7 l, 40%');
+    const clasico = offer(12, 'Campo Azul Clásico Reposado 0,7 l, 40%');
+    const rooster = offer(13, 'Tekila Rooster Rojo Anejo 38%, 0.7l, 38%');
+    const roosterSpiritsAndWine = offer(10, 'Rooster Rojo Anejo 100% Agave, Tekila, 38%, 0.7L');
+
+    expect(groupedOffers([reposado, blanco, reposadoVynoteka, clasico, blancoVynoteka, rooster, roosterSpiritsAndWine]))
+      .toEqual([[reposado, reposadoVynoteka], [blanco, blancoVynoteka], [clasico], [rooster, roosterSpiritsAndWine]]);
+  });
+
+  it('matches cocktail recipes while preserving flavour, strength and can count', () => {
+    const orange = offer(10, 'Hartwall Original Long Drink Orange, Kokteiļi, 5.5%, 0.33L');
+    const ginOrange = offer(12, 'Hartwall Original Long Drink Gin & Orange 0,33 L, 5.5%');
+    const whiteLabel = offer(14, 'Hartwall Original Long Drink White Label Orange 5,5% 33cl');
+    const many = offer(14, 'Hartwall Original Long Drink Orange 5,5% 24x33cl');
+    const anotherStrength = offer(14, 'Hartwall Original Long Drink Orange 5,3% 33cl');
+    const tonic = offer(12, 'Dins Gin&Tonic alk. kokteilis 0,275L, 14%');
+    const tonicOther = offer(14, 'Dins Gin&Tonic 14% 27,5cl');
+    const grapefruit = offer(14, 'Dins Grapefruit 14% 27,5cl');
+
+    expect(groupedOffers([orange, ginOrange, whiteLabel, many, anotherStrength, tonic, tonicOther, grapefruit]))
+      .toEqual([[orange, ginOrange], [whiteLabel], [many], [anotherStrength], [tonic, tonicOther], [grapefruit]]);
+  });
+
+  it('matches different wording for cans and preserves a conflicting bottle format', () => {
+    const can = offer(14, 'Birra Moretti 4,6% 50cl CAN');
+    const canOutlet = offer(13, 'Alus Birra Moretti Skārd. 4.6%, 0.5l, 4.6%');
+    const bottle = offer(12, 'Birra Moretti stikla pudele 0,5 L, 4.6%');
+
+    expect(groupedOffers([can, canOutlet, bottle])).toEqual([[can, canOutlet], [bottle]]);
+  });
+
+  it('recognizes cider label spelling at Spirits & Wine and Vynoteka', () => {
+    const magners = offer(10, 'Magners Original, Sidrs, 4.5%, 0.5L');
+    const irish = offer(12, 'Magners Original Irish 0,5 L, 4.5%');
+    const watermelon = offer(10, 'Rekorderlig Watermelon Citrus, Sidrs, 4.5%, 0.33L');
+    const waterlemon = offer(12, 'Rekorderlig Waterlemon Citrus 0,33 L, 4.5%');
+    const pear = offer(12, 'Rekorderlig Pear 0,33 L, 4.5%');
+
+    expect(groupedOffers([magners, watermelon, irish, pear, waterlemon]))
+      .toEqual([[magners, irish], [watermelon, waterlemon], [pear]]);
+  });
+
   it('matches the Jack Daniel’s cola cans and preserves the zero-sugar recipe and packaging', () => {
     const spiritsAndWine = offer(10, 'Jack Daniels & Coca - Cola, Kokteiļi, 5%, 0.33L');
     const outlet = offer(13, 'Alk.kokt. Jack Daniels ar kolu 5% CAN, 0.33l, 5%');
@@ -571,6 +659,116 @@ describe('ProductMatcherService', () => {
       .toEqual([[lakto, laktoMaxima], [beer, beerOutlet], [klostera, klosteraSuperAlko], [flavour], [plain]]);
   });
 
+  it('matches branded cheese sold by weight and preserves fixed packs and fat content', () => {
+    const rimi = offer(1, 'Siers Smiltene Klasiskais 50% kg', { pricePerUnit: '7.99€/kg' });
+    const maxima = offer(2, 'Siers Klasiskais SMILTENE 50% kg', { pricePerUnit: '9.99€/kg' });
+    const fixedPack = offer(2, 'Siers Klasiskais SMILTENE 50% 200g');
+    const otherFat = offer(2, 'Siers Smiltene Klasiskais 45% kg', { pricePerUnit: '9.99€/kg' });
+    const pricePerPiece = offer(2, 'Siers Klasiskais SMILTENE 50% fas.', { pricePerUnit: '2.99€/gab.' });
+
+    expect(groupedOffers([rimi, maxima, fixedPack])).toEqual([[rimi, maxima], [fixedPack]]);
+    expect(groupedOffers([rimi, otherFat])).toEqual([[rimi], [otherFat]]);
+    expect(groupedOffers([rimi, pricePerPiece])).toEqual([[rimi], [pricePerPiece]]);
+  });
+
+  it('compares produce with slash-separated calibres and fresh herb names', () => {
+    const onions = offer(1, 'Sīpoli 50/70 mm, kg');
+    const onionsMaxima = offer(2, 'Sīpoli 45+ kg');
+    const largeOnions = offer(2, 'Sīpoli 80+ kg');
+    const dill = offer(1, 'Dilles Rimi 100g');
+    const dillMaxima = offer(2, 'Dilles 100g');
+
+    expect(matcher.group([onions, dill, onionsMaxima, dillMaxima])).toEqual([
+      { offers: [onions, onionsMaxima], kind: 'produce' },
+      { offers: [dill, dillMaxima], kind: 'produce' },
+    ]);
+    expect(groupedOffers([onions, largeOnions])).toEqual([[onions], [largeOnions]]);
+  });
+
+  it('keeps canned fish and vegetables comparable by net weight with an optional drained weight', () => {
+    const herring = offer(1, 'Siļķu filejas Kaija mājas gaumē 480g/283g');
+    const herringMaxima = offer(2, 'Siļķu filejas gabaliņi marinādē KAIJA Mājas gaumē 480g');
+    const conflictingWeight = offer(2, 'Siļķu filejas gabaliņi marinādē KAIJA Mājas gaumē 480g/280g');
+    const peas = offer(1, 'Konservēti zaļie zirnīši Bonduelle 400g/265g');
+    const peasMaxima = offer(2, 'Konservēti zaļie zirnīši BONDUELLE 400g');
+
+    expect(groupedOffers([herring, peas, herringMaxima, peasMaxima]))
+      .toEqual([[herring, herringMaxima], [peas, peasMaxima]]);
+    expect(groupedOffers([herring, conflictingWeight])).toEqual([[herring], [conflictingWeight]]);
+  });
+
+  it('normalizes deposit markers on grocery drinks and preserves carbonation and beer strength', () => {
+    const sparkling = offer(1, 'Dzeramais ūdens Everest gāzēts 1,5l');
+    const sparklingMaxima = offer(2, 'Dzeramais ūdens EVEREST gāzēts 1,5L D');
+    const still = offer(2, 'Dzeramais ūdens EVEREST negāzēts 1,5L D');
+    const beer = offer(1, 'Alus Piebalgas gaišais 5,6% 0,5l');
+    const beerMaxima = offer(2, 'Alus PIEBALGAS gaišais 5,6% 0,5L D');
+    const weaker = offer(2, 'Alus PIEBALGAS gaišais 4,6% 0,5L D');
+
+    expect(groupedOffers([sparkling, beer, still, sparklingMaxima, beerMaxima, weaker]))
+      .toEqual([[sparkling, sparklingMaxima], [beer, beerMaxima], [still], [weaker]]);
+  });
+
+  it('reads baby food ages and ingredient abbreviations while preserving ages and formula stages', () => {
+    const puree = offer(1, 'Biezenis Rūdolfs dārz.ar rīs.jēra g. BIO 190g');
+    const pureeMaxima = offer(2, 'Biezenis RŪDOLFS BIO dārzeņi-rīsi-jēra gaļa 8+ 190g');
+    const firstStage = offer(1, 'Piena maisījums Aptamil Comfort 1 0M+ 400g');
+    const firstStageMaxima = offer(2, 'Piena maisījums APTAMIL COMFORT1 0+ 400g');
+    const otherStage = offer(2, 'Piena maisījums APTAMIL COMFORT2 6+ 400g');
+    const stew = offer(1, 'Biezenis Semper stroganovs no 12m. 235g');
+    const otherAge = offer(2, 'Biezenis SEMPER strogonovs 8+ 235g');
+
+    expect(groupedOffers([puree, pureeMaxima, firstStage, otherStage, firstStageMaxima]))
+      .toEqual([[puree, pureeMaxima], [firstStage, firstStageMaxima], [otherStage]]);
+    expect(groupedOffers([stew, otherAge])).toEqual([[stew], [otherAge]]);
+  });
+
+  it('reads wearer weight separately from diaper size and pack count', () => {
+    const diapers = offer(1, 'Autiņbiksīt. Huggies Extra Care 3 6-10kg 72gb');
+    const same = offer(2, 'Autiņbiksītes HUGGIES Extra Care S3 6-10kg72gab');
+    const different = [
+      offer(2, 'Autiņbiksītes HUGGIES Extra Care S3 6-10kg 48gab'),
+      offer(2, 'Autiņbiksītes HUGGIES Extra Care S4 8-14kg 72gab'),
+      offer(2, 'Autiņbiksītes HUGGIES Extra Care S3 12-15kg 72gab'),
+      offer(2, 'Autiņbiksītes HUGGIES Extra Care S3+ 6-10kg 72gab'),
+      offer(2, 'Biksītes HUGGIES Extra Care S3 6-10kg 72gab'),
+    ];
+
+    expect(groupedOffers([diapers, same])).toEqual([[diapers, same]]);
+    for (const variant of different) {
+      expect(groupedOffers([diapers, variant])).withContext(variant.name).toEqual([[diapers], [variant]]);
+    }
+  });
+
+  it('interprets roll and layer abbreviations while preserving both counts', () => {
+    const rimi = offer(1, 'Tual. papīrs Zewa Deluxe Pure White 3sl., 8r.');
+    const maxima = offer(2, 'Tualetes papīrs ZEWA Deluxe Pure White 3kārtas 8ruļļi');
+    const moreLayers = offer(2, 'Tualetes papīrs ZEWA Deluxe Pure White 4k.8r.');
+    const moreRolls = offer(2, 'Tualetes papīrs ZEWA Deluxe Pure White 3kārtas 24ruļļi');
+
+    expect(groupedOffers([rimi, maxima, moreRolls])).toEqual([[rimi, maxima], [moreRolls]]);
+    expect(groupedOffers([rimi, moreLayers])).toEqual([[rimi], [moreLayers]]);
+  });
+
+  it('matches laundry capsules listed by wash count or by pieces and keeps different counts apart', () => {
+    const capsules = offer(1, 'Veļas kapsulas Mayeri Sensitive32gab');
+    const washCount = offer(2, 'Veļas mazgāšanas kapsulas MAYERI Sensitive 32m.r.');
+    const fewerCapsules = offer(2, 'Veļas mazgāšanas kapsulas MAYERI Sensitive 28m.r.');
+    const liquid = offer(1, 'Veļ. mīkst. Silan Sensitive 130MR 2,86L');
+    const fewerWashes = offer(2, 'Veļas mīkstinātājs SILAN Sensitive 125m.r.2,86L');
+
+    expect(groupedOffers([capsules, washCount, fewerCapsules])).toEqual([[capsules, washCount], [fewerCapsules]]);
+    expect(groupedOffers([liquid, fewerWashes])).toEqual([[liquid], [fewerWashes]]);
+  });
+
+  it('groups known single-item toothbrush listings and preserves bristle stiffness', () => {
+    const soft = offer(1, 'Z.birste Jordan clean smile,mīksta');
+    const softMaxima = offer(2, 'Zobu birste JORDAN Clean Smile soft');
+    const medium = offer(2, 'Zobu birste JORDAN Clean Smile medium');
+
+    expect(groupedOffers([soft, medium, softMaxima])).toEqual([[soft, softMaxima], [medium]]);
+  });
+
   it('reads shop abbreviations for vodka, beer drinks and bottles, and repeated words', () => {
     const tabasco = offer(12, 'Absolut Tabasco degvīns 0,7L, 38%');
     const tabascoOutlet = offer(13, 'Degv. Absolut Tabasco 38%, 0.7l, 38%');
@@ -590,12 +788,13 @@ describe('ProductMatcherService', () => {
     const wineVynoteka = offer(12, 'Felicita Prosecco Demi Sec dzirkstošais vīns 0,75L, 11%');
     const wineSuperAlko = offer(14, 'Felicita Prosecco Demi Sec 10,5% 75cl');
     const gin = offer(10, 'Hedonya Green London Dry Gin, Džins, 40%, 0.7L');
-    const ginVynoteka = offer(12, 'Hedonya London Green Dry Gin 0,7 l, 43%');
+    const ginVynoteka = offer(12, 'Hedonya London Green Dry Gin 0,7 l, 40.3%');
     const beer = offer(12, 'Užavas Gaišais 0,5L, 4.7%');
+    const roundedBeer = offer(10, 'Užavas Gaišais, Alus, 4.6%, 0.5L');
     const strongerBeer = offer(13, 'Alus Užavas Gaišais 5.2%, 0.5l, 5.2%');
 
-    expect(groupedOffers([wine, gin, beer, wineVynoteka, ginVynoteka, wineSuperAlko, strongerBeer]))
-      .toEqual([[wine, wineVynoteka, wineSuperAlko], [gin], [beer], [ginVynoteka], [strongerBeer]]);
+    expect(groupedOffers([wine, gin, beer, wineVynoteka, ginVynoteka, wineSuperAlko, roundedBeer, strongerBeer]))
+      .toEqual([[wine, wineVynoteka, wineSuperAlko], [gin], [beer, roundedBeer], [ginVynoteka], [strongerBeer]]);
   });
 
   it('reads every apostrophe style the shops use, including the acute accent', () => {
@@ -693,5 +892,106 @@ describe('ProductMatcherService', () => {
       zentivaEuroaptieka]))
       .toEqual([[olimp, olimpEuroaptieka, olimpInternet], [nateo, nateoInternet], [daleron, daleronBenu],
         [zentiva, zentivaEuroaptieka]]);
+  });
+
+  it('matches confirmed percentage labels and keeps different medicine strengths separate', () => {
+    const fluditec = offer(22, 'Fluditec sīrups 5%, 125 ml');
+    const same = offer(20, 'FLUDITEC 50 mg/ml sīrups, 125 ml');
+    const lower = offer(22, 'Fluditec sīrups 2%, 125 ml');
+    const unknown = offer(21, 'FLUDITEC sīrups 125 ml');
+    const fenistil = offer(22, 'Fenistil gels 0.1%, 30 g');
+    const fenistilSame = offer(21, 'FENISTIL 1 mg/g gels 30g');
+    const diclac = offer(20, 'DICLAC 1 % gels, 100 g');
+    const strongerDiclac = offer(23, 'DICLAC 23,2 mg/g gels, 100 g');
+
+    expect(groupedOffers([fluditec, same, lower, unknown, fenistil, fenistilSame, diclac, strongerDiclac]))
+      .toEqual([[fluditec, same], [lower], [unknown], [fenistil, fenistilSame], [diclac], [strongerDiclac]]);
+  });
+
+  it('recognizes shortened descriptions of the same spray or drops', () => {
+    const nasalSpray = offer(22, 'Otrivin deguna aerosols 0,1%, 10 ml');
+    const nasalSpraySame = offer(21, 'OTRIVIN 1 mg/ml deguna aerosols, šķīdums 10ml');
+    const nasalDrops = offer(23, 'OTRIVIN 0,1% deguna pilieni, 10 ml');
+    const lowStrength = offer(20, 'OTRIVIN 0,5 mg/ml deguna pilieni, 10 ml');
+    const eye = offer(23, 'ALLERGODIL 0,05% acu pilieni, 6 ml');
+    const eyeSame = offer(21, 'ALLERGODIL 0,05% acu pilieni, šķīdums 6 ml');
+    const unknown = offer(20, 'OTRIVIN deguna aerosols, 10 ml');
+
+    expect(groupedOffers([nasalSpray, nasalSpraySame, nasalDrops, lowStrength, eye, eyeSame, unknown]))
+      .toEqual([[nasalSpray, nasalSpraySame], [nasalDrops], [lowStrength], [eye, eyeSame], [unknown]]);
+  });
+
+  it('compares explicit concentrations per unit and preserves the order of combined strengths', () => {
+    const flavamed = offer(22, 'Flavamed 30mg/5 ml šķīdums iekšķīgai lietošanai, 100 ml');
+    const flavamedSame = offer(21, 'FLAVAMED 6 mg/ml sīrups 100 ml');
+    const flavamedLower = offer(20, 'FLAVAMED 15 mg/5 ml sīrups, 100 ml');
+    const duo = offer(22, 'Example Duo 5 mg/10 mg tabletes N20');
+    const sameDuo = offer(20, 'Example Duo 5mg/10mg tabletes, 20 gab.');
+    const otherDuo = offer(21, 'Example Duo 10 mg/5 mg tabletes N20');
+
+    expect(groupedOffers([flavamed, flavamedSame, flavamedLower, duo, sameDuo, otherDuo]))
+      .toEqual([[flavamed, flavamedSame], [flavamedLower], [duo, sameDuo], [otherDuo]]);
+  });
+
+  it('reads counts before form descriptions and distinguishes powder from effervescent tablets', () => {
+    const powder = offer(23, 'ACC 200 mg pulveris, N20');
+    const sachets = offer(22, 'ACC 200 pulveris iekšķīgi lietojama šķīduma pagatavošanai, 20 paciņas');
+    const tablet = offer(20, 'ACC 200 mg putojošās tabletes, 20 gab.');
+    const alkaSeltzer = offer(22, 'Alka-Seltzer, 10 putojošās tabletes');
+    const alkaSeltzerSame = offer(20, 'ALKA-SELTZER 324 mg putojošās tabletes, 10 gab.');
+    const sachetPowder = offer(23, 'LIVEO KIDS pulveris, 8 maisiņi');
+    const sachetPowderSame = offer(20, 'LIVEO Kids paciņas, 8 gab.');
+
+    expect(groupedOffers([powder, sachets, tablet, alkaSeltzer, alkaSeltzerSame, sachetPowder, sachetPowderSame]))
+      .toEqual([[powder, sachets], [tablet], [alkaSeltzer, alkaSeltzerSame], [sachetPowder, sachetPowderSame]]);
+  });
+
+  it('matches the same single device model and keeps model numbers and pack counts distinct', () => {
+    const thermometer = offer(22, 'B.WELL MED-3000 Bezkontakta infrasarkanais termometrs');
+    const one = offer(21, 'B.WELL MED-3000 Bezkontakta infrasarkanais termometrs N1');
+    const two = offer(23, 'B.WELL MED-3000 Bezkontakta infrasarkanais termometrs, 2 gab.');
+    const otherModel = offer(20, 'B.WELL WF-4000 Bezkontakta infrasarkanais termometrs');
+    const monitor = offer(22, 'B.Well PRO-22 automātiskais asinsspiediena mērītājs');
+    const monitorSame = offer(23, 'B.WELL PRO-22 automātiskais asinsspiediena mērītājs, 1 gab.');
+    const unnamed = offer(22, 'OMRON asinsspiediena mērītājs');
+    const unnamedOther = offer(21, 'OMRON asinsspiediena mērītājs N1');
+
+    expect(groupedOffers([thermometer, one, two, otherModel, monitor, monitorSame, unnamed, unnamedOther]))
+      .toEqual([[thermometer, one], [two], [otherModel], [monitor, monitorSame], [unnamed], [unnamedOther]]);
+  });
+
+  it('compares both the volume and number of pharmacy containers and recognizes explicit container types', () => {
+    const bottles = offer(20, 'RFF C 1000 Max Shots Ar Kurkumu Un Ingveru 25 ml pudelītes, 7 gab.');
+    const same = offer(23, 'RFF C 1000 MAX SHOTS ar kurkumu un ingveru 25ml, 7 gab.');
+    const ampoules = offer(22, 'RFF C 1000 MAX SHOTS ar kurkumu un ingveru 25 ml ampulas, 7 gab.');
+    const largerPack = offer(21, 'RFF C 1000 MAX SHOTS ar kurkumu un ingveru 25 ml, 14 gab.');
+
+    expect(groupedOffers([bottles, same, largerPack])).toEqual([[bottles, same], [largerPack]]);
+    expect(groupedOffers([bottles, ampoules])).toEqual([[bottles], [ampoules]]);
+  });
+
+  it('recognizes pharmacy skincare label wording and preserves SPF grades', () => {
+    const oil = offer(21, 'BIODERMA Atoderm Huile de douche attīroša eļļa 1000 ml');
+    const oilOther = offer(22, 'BIODERMA Atoderm Huile de douche dušas eļļa, 1 L');
+    const smallOil = offer(23, 'BIODERMA Atoderm Huile de douche dušas eļļa, 200 ml');
+    const spf = offer(21, 'BABE Sun SPF 50 fluīds 50ml');
+    const spfPlus = offer(22, 'Babē SUN SPF50+ fluīds, 50 ml');
+    const spotAge = offer(20, 'BIODERMA Photoderm SPOT-AGE SPF 50+ saules aizsarglīdzeklis, 40 ml');
+    const spotAgeSame = offer(23, 'BIODERMA saules aizsargkrēms PHOTODERM SPOT-AGE SPF 50+, 40 ml');
+
+    expect(groupedOffers([oil, oilOther, smallOil, spf, spfPlus, spotAge, spotAgeSame]))
+      .toEqual([[oil, oilOther], [smallOil], [spf], [spfPlus], [spotAge, spotAgeSame]]);
+  });
+
+  it('matches shortened labels for the same test kit and orthopedic size', () => {
+    const test = offer(22, 'Testera Tests laima IgG_IgM ātrai noteikšanai, 1 gb.');
+    const testSame = offer(23, 'TESTERA Laima IgG/IgM ātrais noteikšanas tests, 1 gab.');
+    const otherTest = offer(21, 'TESTERA D Vitamīna noteikšanas tests N1');
+    const belt = offer(22, 'Lauma Medical saturoša josta mugurai XL, 1 gb.');
+    const beltSame = offer(23, 'LAUMA MEDICAL saturoša josta mugurai (mod.111), XL izmērs, 1 gab.');
+    const otherSize = offer(23, 'LAUMA MEDICAL saturoša josta mugurai (mod.111), L izmērs, 1 gab.');
+
+    expect(groupedOffers([test, testSame, otherTest, belt, beltSame, otherSize]))
+      .toEqual([[test, testSame], [otherTest], [belt, beltSame], [otherSize]]);
   });
 });

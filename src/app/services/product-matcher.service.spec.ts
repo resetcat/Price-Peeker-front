@@ -994,4 +994,97 @@ describe('ProductMatcherService', () => {
     expect(groupedOffers([test, testSame, otherTest, belt, beltSame, otherSize]))
       .toEqual([[test, testSame], [otherTest], [belt, beltSame], [otherSize]]);
   });
+
+  it('matches a Classic, Premium or Original that only one shop adds but not two different ones', () => {
+    const rimi = offer(1, 'Šķīstošā kafija Nescafe Strong 250g');
+    const maxima = offer(2, 'Šķīstošā kafija NESCAFE Classic Strong 250g');
+    const original = offer(1, 'Trifeles Pergale Original 200g');
+    const classic = offer(2, 'Trifeles PERGALE Classic 200g');
+
+    expect(groupedOffers([rimi, maxima, original, classic])).toEqual([[rimi, maxima], [original], [classic]]);
+  });
+
+  it('treats packaging, oil refinement and roasting that only one shop gives as optional details', () => {
+    const jam = offer(1, 'Ievārījums Pūre aveņu 410g');
+    const jamBucket = offer(2, 'Ievārījums PŪRE aveņu 410g spainītī');
+    const oil = offer(1, 'Rapšu eļļa Floriol pirmā spieduma 1l');
+    const oilPlain = offer(2, 'Rapšu eļļa FLORIOL 1l');
+    const seeds = offer(1, 'Saulespuķu sēklas Fishka grauzd. ar sāli 100g');
+    const seedsPlain = offer(2, 'Saulespuķu sēklas FISHKA ar sāli 100g');
+
+    expect(groupedOffers([jam, jamBucket, oil, oilPlain, seeds, seedsPlain]))
+      .toEqual([[jam, jamBucket], [oil, oilPlain], [seeds, seedsPlain]]);
+  });
+
+  it('still matches two plain listings when one shop also sells a variant with a detail', () => {
+    const rimi = offer(1, 'Saulespuķu eļļa Bionaturalis BIO 1l');
+    const maxima = offer(2, 'BIO saulespuķu eļļa BIONATURALIS 1L');
+    const unrefined = offer(2, 'BIO saulespuķu eļļa nerafinēta BIONATURALIS 1L');
+    const spray = offer(1, 'Kondic. Gliss Full Hair Wonder izsmidz. 200ml');
+    const spraySame = offer(2, 'Izsmidzināms kondicionieris GLISS Full Hair Wonder 200ml');
+    const conditioner = offer(2, 'Kondicionieris GLISS Full Hair Wonder 200ml');
+
+    expect(groupedOffers([rimi, maxima, unrefined, spray, spraySame, conditioner]))
+      .toEqual([[rimi, maxima], [unrefined], [spray, spraySame], [conditioner]]);
+  });
+
+  it('lets one shop leave out a type word but not two shops each leave out a different one', () => {
+    const peas = offer(1, 'Zaļie zirnīši Kronis 460g');
+    const cannedPeas = offer(2, 'Konservēti zaļie zirnīši KRONIS 460g');
+    const beanMix = offer(1, 'Pupiņu maisījums Heinz tomātu mērcē 415g');
+    const cannedBeans = offer(2, 'Konservētas pupiņas tomātu mērcē HEINZ 415g');
+
+    expect(groupedOffers([peas, cannedPeas, beanMix, cannedBeans]))
+      .toEqual([[peas, cannedPeas], [beanMix], [cannedBeans]]);
+  });
+
+  it('reads deposit marks, wine abbreviations and alcohol-free beer while keeping strong beer apart', () => {
+    const tea = offer(1, 'Ledus tēja Nestea persiku 1,5l');
+    const teaDeposit = offer(2, 'Ledus tēja NESTEA persiku 1,5L D');
+    const wine = offer(1, 'B.v. Doppio Passo Pinot Grigio 12,5% 0,75l');
+    const wineSame = offer(2, 'Vīns DOPPIO PASSO PINOT GRIG 12,5% 0,75L');
+    const alcoholFree = offer(1, 'Alus Leffe Blonde 0% 0,33l');
+    const alcoholFreeSame = offer(2, 'Alus LEFFE Blonde bezalk.0% 330ml sk.D');
+    const strong = offer(2, 'Alus LEFFE Blonde 6,6% 0,33L D');
+
+    expect(groupedOffers([tea, teaDeposit, wine, wineSame, alcoholFree, alcoholFreeSame, strong]))
+      .toEqual([[tea, teaDeposit], [wine, wineSame], [alcoholFree, alcoholFreeSame], [strong]]);
+  });
+
+  it('matches loose sweets sold by weight and boxes of chocolates', () => {
+    const loose = offer(1, 'Konfektes Laima Sarkanā magone kg', { pricePerUnit: '18.99€/kg' });
+    const looseSame = offer(2, 'Konfektes Sarkanā Magone LAIMA sver.', { pricePerUnit: '15.99€/kg' });
+    const box = offer(1, 'Konfektes Raffaello 150g');
+    const boxSame = offer(2, 'Konfekšu kārba RAFFAELLO 150g');
+
+    expect(groupedOffers([loose, looseSame, box, boxSame])).toEqual([[loose, looseSame], [box, boxSame]]);
+  });
+
+  it('matches hair dye by its line and shade and keeps other shades apart', () => {
+    const palette = offer(1, 'Matu krāsa Palette 1-0 melns (N1)');
+    const paletteSame = offer(2, 'Palette ICC matu krāsa 1-0 melns');
+    const olia = offer(1, 'Matu krāsa Garnier Olia 5.0 brūna 1gab.');
+    const oliaSame = offer(2, 'Matu krāsa GARNIER OLIA 5.0');
+    const otherShade = offer(2, 'Matu krāsa GARNIER OLIA 6.0');
+
+    expect(groupedOffers([palette, paletteSame, olia, oliaSame, otherShade]))
+      .toEqual([[palette, paletteSame], [olia, oliaSame], [otherShade]]);
+  });
+
+  it('reads baby formula ages written as month ranges and keeps formula stages apart', () => {
+    const rimi = offer(1, 'Piena maisījums Aptamil 2 6-12 mēnešiem 800g');
+    const maxima = offer(2, 'Piena maisījums APTAMIL 2 6+ 800g');
+    const nextStage = offer(2, 'Piena maisījums APTAMIL 3 12+ 800g');
+
+    expect(groupedOffers([rimi, maxima, nextStage])).toEqual([[rimi, maxima], [nextStage]]);
+  });
+
+  it('treats "for men" and the deodorant form as details that only one shop may give', () => {
+    const gel = offer(1, 'Dušas želeja Old Spice Deep Sea vīr. 400ml');
+    const gelSame = offer(2, 'Dušas želeja OLD SPICE Deep Sea 400ml');
+    const stick = offer(1, 'Dezodorants Old Spice Tiger Claw 50ml');
+    const stickSame = offer(2, 'Dezodorants OLD SPICE Tiger Claw zīmuļveida 50ml');
+
+    expect(groupedOffers([gel, gelSame, stick, stickSame])).toEqual([[gel, gelSame], [stick, stickSame]]);
+  });
 });

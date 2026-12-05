@@ -222,10 +222,10 @@ export class ProductMatcherService {
 
   private readonly produceKinds = new Set([
     'aboli', 'ananasi', 'apelsini', 'arbuzi', 'avenes', 'avokado', 'baklazani', 'banani',
-    'bietes', 'brokoli', 'bumbieri', 'burkani', 'citroni', 'cukini', 'dateles', 'dilles', 'dzervenes',
-    'feihoja', 'fizali', 'granadilla', 'granataboli', 'greipfruti', 'gurki', 'hurma', 'kabaci',
-    'ingvers', 'kaposti', 'karambola', 'kartupeli', 'kazenes', 'kirbis', 'kirbji', 'kivano', 'kivi',
-    'kokosrieksts', 'kumkvati', 'laimi', 'mandarini', 'mango', 'mellenes', 'melones',
+    'baziliks', 'bietes', 'brokoli', 'bumbieri', 'burkani', 'citroni', 'cukini', 'dateles', 'dilles', 'dzervenes',
+    'feihoja', 'fenhelis', 'fizali', 'granadilla', 'granataboli', 'greipfruti', 'gurki', 'hurma', 'kabaci', 'kali',
+    'ingvers', 'kaposti', 'karambola', 'kartupeli', 'kazenes', 'kirbis', 'kivano', 'kivi', 'koriandrs',
+    'kokosrieksts', 'kumkvati', 'laimi', 'mandarini', 'mango', 'maurloki', 'mellenes', 'melones', 'rukola', 'salvija',
     'nektarini', 'paprika', 'pasiflora', 'petersili',
     'persiki', 'pitaija', 'plumes', 'pomelo', 'puravi', 'redisi', 'rutki', 'selerijas',
     'sipoli', 'tomati', 'vinogas', 'zemenes', 'ziedkaposti',
@@ -238,7 +238,8 @@ export class ProductMatcherService {
     'granny', 'hass', 'honey', 'isie', 'jaunie', 'jonaprince', 'kantalupe', 'kanzi', 'kaste',
     'kekaros', 'kirsu', 'krasainie', 'lielogu', 'lucas', 'mayer', 'mazgati', 'medjool', 'midi',
     'migo', 'mini', 'mix', 'navel', 'navelina', 'nemazgati', 'nenogatavinats', 'nogatavinats',
-    'oranzi', 'owari', 'persimon', 'piel', 'plakana', 'pleve', 'plumju', 'red', 'riekstu',
+    'oranzi', 'owari', 'piel', 'plakana', 'pleve', 'plumju', 'red', 'riekstu', 'kinas', 'koniskie',
+    'muskata', 'podina', 'saknes', 'sviesta', 'taizemes',
     'royal', 'salda', 'saldie', 'sapo', 'sarkani', 'smith', 'snowball', 'spainiti', 'stars',
     'sugar', 'sulai', 'sweet', 'sweetie', 'tumsi', 'violeti', 'zali',
   ]);
@@ -252,21 +253,37 @@ export class ProductMatcherService {
   private readonly produceSizeCode = /\bc\s*\/?\s*(\d{1,3}(?:\s*[-–—/]\s*\d{1,3}){0,2})(?![\p{L}\d]|\s*[-–—/]\s*\d)/gu;
 
   private readonly packagingAliases: readonly (readonly [RegExp, string])[] = [
+    [/\bstavpak(?:a|e)\b/g, 'pouch'],
     [/\b(?:stikla pud(?:ele)?|stikls)\b/g, 'glass'],
-    [/\b(?:met(?:ala)? karba|bundza)\b/g, 'tin'],
+    [/\b(?:met(?:ala)? (?:karba|bundza|kastite)|bundza)\b/g, 'tin'],
+    [/\bkastite\b/g, 'box'],
     [/\b(?:vak|vakuuma)\b/g, 'vacuum'],
     [/\bpleve\b/g, 'film'],
     [/\bpudele\b/g, 'bottle'],
+    // "Ievārījums PŪRE aveņu 410g spainītī", "Eļļa GOCCIA D'ORO 1L stiklā".
+    [/\bspain(?:is|i|itis|iti)\b/g, 'bucket'],
+    [/(?<!\bnudeles\b.*)\bstikla(?: burk\p{L}*)?\s*$/gu, 'glass'],
+    [/\b(?:izsmidz\p{L}*|izsmid|izsm)\b/gu, 'spray'],
+    // Deodorant sticks and roll-ons: "zīmuļveida", "zīm.", "rullītis", "rullv.".
+    [/\bzim(?:ul\p{L}*)?\b/gu, 'stick'],
+    [/\brull(?:v|it\p{L}*)\b/gu, 'roll-on'],
+    [/\bhard pack\b/g, 'hard pack'],
+    [/\bbib\b/g, 'bag-in-box'],
+    [/\bgb\b/g, 'gift box'],
+    [/\bburcin\p{L}*/gu, 'jar'],
   ];
 
-  private readonly weighedGroceryBrands = /\b(?:smiltene|latgale|jaunpils|limbazu|cesvaine|kekava)\b/;
-  private readonly weighedGroceryTypes = /\b(?:siers|skinki)\b/;
+  private readonly weighedGroceryBrands = /\b(?:smiltene|latgales?|jaunpils|limbazu|cesvaine|kekava|talsu|president|cantorel|lazdona|ievas|danablu|dor blu|magija|laima|pergale|roshen|skriveru|sorini|selga|rigas miesnieks|adazi|nakotne|gna)\b/;
+  private readonly weighedGroceryTypes = /\b(?:siers|skinki|deserts|konfektes|ledenes|karameles|cepumi|piparkukas|zefirs|marmelade|\w*desa|cisini|sardeles)\b/;
   private readonly weighedPackaging = /\b(?:fas|faset(?:s|a|i|as))\b/;
-  private readonly groceryBeverages = /\b(?:dzeriens|dzeramais udens|mineraludens|kvass|alus|sidrs|kokteil(?:is|i)|nektars|sula|vins)\b/;
+  // Loose sweets: "Konfektes Gotiņa asorti SKRĪVERU sver." / "Konfektes Laima Sarkanā magone kg".
+  private readonly weighedMarker = /\b(?:sver(?:ams|ama|ami)?|sv)\b/;
+  private readonly groceryBeverages = /\b(?:dzeriens|dzer|\w*udens|ud|kvass|alus|medalus|sidrs|kokteil(?:is|i)|nektars|sula|vins|limonade|toniks|tonic|teja|zelteris)\b/;
 
-  private readonly babyFoodBrands = /\b(?:rudolfs|semper|hipp|holle|milupa|aptamil|kabrita|kubus baby)(?!\p{L})/u;
-  private readonly babyFoodTypes = /\b(?:biezen(?:is|isi)|putra|biezsula|sula|nekt(?:ars)?|piena mais(?:ijums)?)\b/;
-  private readonly babyFoodAge = /(?<![\p{L}\d.])(?:no\s+dz(?:imsanas)?\b\.?|no\s+(\d{1,2})\s*(?:men(?:es(?:iem|i)?)?|m)\b|([1-9])\s*g(?:ad(?:a|i|u))?\.?\s*\+|(\d{1,2})(?:\s*(?:men|m))?\s*\+(?:\s*m\b)?)/gu;
+  private readonly babyFoodBrands = /\b(?:rudolfs|semper|hipp|holle|milupa|aptamil|kabrita|kubus baby|organix|elfik|tutteli|friso|frisolac)(?!\p{L})/u;
+  private readonly babyFoodTypes = /\b(?:biezen(?:is|isi)|biez|biezp|biezputra|putra|biezsula|smutijs|sula|nekt(?:ars)?|piena mais(?:ijums)?)\b/;
+  // "no 4 mēn.", "1 g.+", "6+", "6m.+", "6-12 mēnešiem", "Friso Gold 2 6-12", "no 2 gadiem".
+  private readonly babyFoodAge = /(?<![\p{L}\d.])(?:no\s+dz(?:imsanas)?\b\.?|no\s+(\d{1,2})\s*(?:men(?:es(?:iem|i)?)?|m)\b|([1-9])\s*g(?:ad(?:a|i|u))?\.?\s*\+|(\d{1,2})(?:\s*(?:men|m))?\s*\+(?:\s*m\b)?|(\d{1,2})(?:(?:\s*[-–]\s*\d{1,2})?\s*(?:men\p{L}*|m)\b\.?(?:\s*\+)?|\s*[-–]\s*\d{1,2}(?=\s|$))|no\s+([1-9])\s*gad\p{L}*)/gu;
 
   private readonly diaperBrands = /\b(?:huggies|pampers|moony|libero|sleepy|peppins|happy)\b/;
   private readonly diaperWord = /\b(?:autinb(?:iks(?:it(?:es|e|em)?)?)?|biks(?:ites)?)\b/;
@@ -278,7 +295,357 @@ export class ProductMatcherService {
   private readonly washingProducts = /\b(?:vel(?:as)?\.?\s+(?:mazg\p{L}*|mikst\p{L}*|kapsulas|pulveris)|(?:trauku|tr)\.?\s+mazg\p{L}*)\b/u;
   private readonly washingCount = /(?<![\d.])(\d+)\s*m\.?\s*r\b\.?/g;
 
-  private readonly grocerySingleItems = /\b(?:zobu birste (?:elmex|jordan)|zobu diegs oral b|gaisa atsvaidzinatajs wunderbaum)\b/;
+  private readonly grocerySingleItems = /\b(?:zobu (?:birste|diegs)|matu krasa|zurnals|gaisa atsvaidzinatajs wunderbaum)\b/;
+  // Hair dye is its line and shade: "Matu krāsa Garnier Color Naturals Nr.6.34" / "GARNIER COLOR NATURALS 6.34",
+  // "Matu krāsa Palette 1-0 melns (N1)" / "Palette ICC matu krāsa 1-0 melns".
+  private readonly hairDyeLines: readonly (readonly [RegExp, string])[] = [
+    [/\bgarnier (?:color )?naturals?\b/, 'garnier color naturals'],
+    [/\bgarnier olia\b/, 'garnier olia'],
+    [/\bloreal (?:paris )?excellence\b/, 'loreal excellence'],
+    [/\bloreal (?:paris )?casting\b/, 'loreal casting'],
+    [/\bsyoss oleo\b/, 'syoss oleo'],
+    [/\bsyoss\b/, 'syoss color'],
+    [/\bpalette\b/, 'palette'],
+    [/\b(?:schwarzkopf|sk) creme supreme\b/, 'schwarzkopf creme supreme'],
+  ];
+
+  // Wording that one shop adds or drops around the same grocery product.
+  private readonly groceryWording: readonly (readonly [RegExp, string])[] = [
+    // A flavour named with "garšu" is just the flavour: "ar vaniļas garšu", "zilā siera garša", "ar čedara g.",
+    // "ar liellopu gaļas garšu".
+    [/\bgalas (?=gars(?:u|a|as)?\b)/g, ''],
+    // "Vistas gaļas mērce" / "Vistas mērce", "ar cāļa g." / "ar cāļa gaļu".
+    [/\b(vistas|vist|cala|cuku|cukas|liellopu|liellopa|titara|jera|tela|trusa|pilu|pilas|jaunlopu|jaunlopa) (?:galas|galu|g)\b/g, '$1'],
+    [/(?<=\p{L}{3}) (?:garsu|garsa|garsas|gars|gar|ga)\b/gu, ''],
+    [/(?<=\p{L}{3})(?<!\b(?:cala|jera|liellopa|liellopu|vistas|vistu|tela|cuku|cukas)) g\b/gu, ''],
+    // Drinking yogurt: "Jogurta dzēriens", "Jog. dzēr.", "Jogu.dz." all mean "Dzeramais jogurts".
+    [/\b(?:jogurta|jogu|jog) (?:dzerien(?:s|i)|dzer|dz)\b/g, 'dzeramais jogurts'],
+    [/\b(?:salda|sald) (?:krejuma|krej|kr)\b/g, 'saldkrejuma'],
+    // Goat and sheep cheese: "Kazas piena siers", "Aitas p. siers" and "Kazas siers" are one product.
+    [/\b(kazas|aitas) (?:piena|p)\b/g, '$1'],
+    // A fresh-cheese type needs no "svaigais" ("Svaigais siers mozzarella").
+    [/\bsvaigais (?=siers\b.*\b(?:mozzarella|mascarpone|ricotta|burrata)\b)/g, ''],
+    // Diminutives: "šķēlītēs" / "šķēlēs", "bumbiņām" / "bumbām", "graudiņi" / "graudi".
+    [/\bskelites\b/g, 'skeles'],
+    [/\b(bumb|graud)in(?=\p{L})/gu, '$1'],
+    [/\bcedar(?:as|a|u|s)?\b/g, 'cheddar'],
+    [/\biru (?=cheddar\b)|(?<=\bcheddar )iru\b/g, 'irish '],
+    [/\bsn\b/g, 'siera nams'],
+    [/\bmammen (?=danablu\b)|(?<=\bdanablu )mammen\b/g, ''],
+    [/\bla vache qui rit\b/g, 'la vache'],
+    [/\bgouda (?=old amsterdam\b)/g, ''],
+    [/\b(?:aperifrais|laperitif) (?:provance|provence)\b/g, 'aperitif provence'],
+    [/\blielais (?=limbazu piens\b)/g, ''],
+    [/\b(?:piena )?dzeriens mullermilch(?: piena)?\b/g, 'piena dzeriens mullermilch'],
+    [/\bkuko (?=latvijas maiznieks\b)/g, ''],
+    // Bread: marketing lines and the half loaf, whose weight is given anyway.
+    [/\blatvija cepts\b/g, ''],
+    [/\bno liela kukula\b/g, ''],
+    [/\b(?:1 2|puse)\b/g, ''],
+    [/\bpapaij/g, 'papaj'],
+    // Cheese wording.
+    [/\bples(?:amas)? (?=siera nujinas\b)/g, ''],
+    [/\briveta siera mais(?:ijums)? (?=dziugas\b)/g, 'rivets siers '],
+    [/\b(?:bel mini baby|babybel mini original)\b/g, 'babybel mini'],
+    [/\b(?:cp|cesvaines piens)\b/g, 'cesvaine'],
+    [/\bievas siers\b/g, 'ievas'],
+    [/\b2 4 men\b/g, ''],
+    // Blue and white mould say what kind of cheese it is: "Siers ar pelējumu DOR BLU" / "Siers Dor blu".
+    [/\bar (?:baltu |zilu )?pelejumu\b|\b(?:zila|balta) pelejuma\b/g, ''],
+    [/\b(?:puscietais|cietais) (?=siers\b)|(?<=\bsiers\b.*)\b(?:puscietais|cietais)\b/g, ''],
+    [/\b1000 dienas nogatav\p{L}*/gu, '1000 days'],
+    [/\bar ekstra prot(?:eina|einu)?\b/g, 'protein'],
+    [/\b(?:r|raudz) piena (?:prod|pr)\b/g, 'raudzets piena produkts'],
+    // "Biskvīta batoniņi KINDER Maxi King" / "Batoniņš Kinder Maxi King".
+    [/\b(?:biskvita|sokolades) (?=batonin\p{L}* kinder\b)/gu, ''],
+    [/\bfazer (?=dziva\b)|(?<=\bdziva )fazer\b/g, ''],
+    // "Pankūkas ar biezpiena pildījumu" / "Pankūkas ar biezpienu".
+    [/\b(ar \p{L}+) (?:krema )?(?:pildijumu|pild|kremu)\b/gu, '$1'],
+    [/\bcannelloni\b/g, 'canelloni'],
+    // Flour mixes: "Miltu maisījums Dobele citronu kēkss" / "Citronu kēkss DOBELE".
+    [/\b(?:miltu|miklas) mais(?:ijums)?\b(?=.*\b(?:dobele|herkuless)\b)|^maisijums (?=dobele\b)/g, ''],
+    [/(?<=\b(?:dobele|herkuless)\b.*)\b(?:miltu|miklas) mais(?:ijums)?\b/g, ''],
+    [/\bvaldo (\p{L}+ )?karba\b/gu, 'valdo $1'],
+    // Chilled is how it is stored, not what it is ("Surimi nūjiņas atdzesētas").
+    [/\b(?:at)?dzeset(?:as|s|a|i)?\b/g, ''],
+    // Deli meat.
+    [/\bgalas nams (?=adazi\b)/g, ''],
+    [/\b(?:cepamas desinas|desinas cepamas)\b/g, 'cepamdesinas'],
+    [/\ba k\b/g, 'auksti kupinats'],
+    [/\bk k\b/g, 'karsti kupinats'],
+    // Spices, baking and sauces.
+    [/\bkrasviela\b/g, 'krasa'],
+    [/\bcepsanas pulveris\b/g, 'cepamais pulveris'],
+    [/\bpartika lietojams\b/g, ''],
+    [/\bbalzamico\b/g, 'balzamiko'],
+    [/\bstreet food\b/g, 'street'],
+    [/\borginal/g, 'original'],
+    [/\bbez piev(?:ienota)? (?=sals\b)/g, 'bez '],
+    [/\b7 (?=piparu\b)/g, 'septinu '],
+    [/\braudene oregano\b/g, 'raudene'],
+    [/\bgallina blaca\b/g, 'gallina blanca'],
+    [/\bliquid\b/g, 'skidrais'],
+    [/\bcrema\b/g, 'krems'],
+    [/\bvaldo (.*)maisinos\b/g, 'valdo $1'],
+    // Ketchup and sauces are tomato unless they say otherwise: "Tomātu kečups Heinz" / "Kečups HEINZ".
+    [/\btomatu\b(?=.*\b(?:kecups|merce)\b)|(?<=\b(?:kecups|merce)\b.*)\btomatu\b/g, ''],
+    [/\badzikas merce\b/g, 'adzika'],
+    // Oil and vinegar: "Olīveļļa E.V.", "Olīvu izspaidu eļļa ... Pomace", "Ābolu vīna etiķis", "baltā vīna".
+    [/\be v\b(?=.*\bolivell)|(?<=\bolivell\p{L}*\b.*)\be v\b/gu, 'extra virgin'],
+    [/\bpomace\b(?=.*\bizspaidu\b)|(?<=\bizspaidu\b.*)\bpomace\b/g, ''],
+    [/\bthe (?=beginnings\b)/g, ''],
+    [/\babolu vina (?=etik)/g, 'abolu '],
+    [/\bbalta vina\b/g, 'baltvina'],
+    [/\bsarkana vina\b/g, 'sarkanvina'],
+    // Canned food and soups: "Zupa Harčo", "Sausā zupa", "Dažādu ziedu medus", "Augļu produkts Pūre Smēriņš".
+    [/\bzupa\b(?=.*\b(?:borscs|harco|rasolniks|solanka)\b)|(?<=\b(?:borscs|harco|rasolniks|solanka)\b.*)\bzupa\b/g, ''],
+    [/\bsausa (?=zupa\b)/g, ''],
+    [/\bdazadu (?=ziedu\b)/g, ''],
+    [/\bauglu prod(?:ukts)?\b/g, ''],
+    [/\bogu\b(?=.*\bsmerins\b)|(?<=\bsmerins\b.*)\bogu\b/g, ''],
+    // Instant food: "Ātri pagatav.", "Ā/p nūdeles", "ā. p.", "Kartupeļu biezputra" / "biezenis", "Nūdeļu ēdiens".
+    [/\batri pag\p{L}*/gu, ''],
+    [/\ba p\b(?=.*\b(?:zupa|nudeles|biezputra|biezenis)\b)|(?<=\b(?:zupa|nudeles|biezputra|biezenis|biezp|biez)\b.*)\ba p\b/g, ''],
+    [/\b(kartupelu|kartup|kart) (?:biezputra|biezp)\b/g, '$1 biezenis'],
+    [/\b5 minutes\b/g, ''],
+    [/\bnudelu ediens\b/g, 'nudeles'],
+    [/\bterijaki\b/g, 'teriyaki'],
+    [/\bkimci\b/g, 'kimchi'],
+    [/\b(?:asia )?korean\b/g, 'korejas'],
+    // Coffee, cocoa and tea: "Kafijas pupiņas Jacobs Kronung beans", "Šķīst. kaf. dzēr.", "Nescafe" capsules.
+    [/(?<=\bkafijas pupinas\b.*)\bbeans\b/g, ''],
+    [/\b(?:skistos\p{L}*|skist|sk) (?=(?:\p{L}+ )?dzer)/gu, ''],
+    [/\bdzeriena pulveris\b/g, 'dzeriens'],
+    [/\bnescafe(?: dolce gusto)?\b(?=.*\bkaps)|(?<=\bkaps\p{L}*\b.*)\bnescafe(?: dolce gusto)?\b/gu, 'dolce gusto'],
+    [/\bmezrozitem\b/g, 'mezrozem'],
+    [/\blatte (?=matcha\b)/g, ''],
+    [/\b(?:auglu|ziedlapu) (?=teja\b)/g, ''],
+    [/\bkumelites\b/g, 'kumelisu'],
+    [/\bceylon\b/g, 'ceilonas'],
+    [/\byoga\b/g, 'joga'],
+    [/\bekland\b/g, 'ekoland'],
+    [/\bkarameliz\p{L}*/gu, 'karamelu'],
+    // Flavours that one shop names in English: "LIPTON Peach Mango" / "Lipton persiku-mango".
+    [/\bpeach\b/g, 'persiku'],
+    [/\bcaramel\b/g, 'karamelu'],
+    [/\bstrawberry\b/g, 'zemenu'],
+    [/\braspberry\b/g, 'avenu'],
+    // Asian and Mexican food: "Chilli" / "Chili", "Santa Marija", "Āzijas vok" / "Wok", "Fahita", tortillas.
+    [/\bchilli\b/g, 'chili'],
+    [/\bsanta marija\b/g, 'santa maria'],
+    [/\bfahita\b/g, 'fajita'],
+    [/\b(?:azijas )?(?:wok|vok)\b/g, 'vok'],
+    [/\bpar (?=\d+(?:\.\d+)?% mazak\b)/g, ''],
+    [/\bdip\b(?=.*\b(?:merce|salsas?)\b)|(?<=\b(?:merce|salsas?)\b.*)\bdip\b/g, ''],
+    [/\bmerce\b(?=.*\bsalsas?\b)|(?<=\bsalsas?\b.*)\bmerce\b/g, ''],
+    [/\bsalsas\b/g, 'salsa'],
+    [/\btortil\p{L}* plaksnes\b/gu, 'tortiljas'],
+    [/\btortilla(s?)\b/g, 'tortilja$1'],
+    // Tortillas are wheat unless they say otherwise ("Kviešu-kukurūzas tortiljas").
+    [/(?<!\bkukuruzas\b.*)(?:\bkviesu (?=tortilj)|(?<=\btortilj\p{L}*\b.*)\bkviesu\b)(?!.*\bkukuruzas\b)/gu, ''],
+    [/\b(?:cipsi tortilu|tortilu cipsi)\b/g, 'kukuruzas cipsi'],
+    [/\bbez glutena\b/g, 'bezglutena'],
+    // Sweets: "Konfekšu kārba", "Šokolādes konfektes", "Želejas konfektes", "Batoniņš ... šokolādes", "2paka".
+    [/\bkonfeksu (?:karba|kaste)\b/g, 'konfektes'],
+    [/\bsokolades konfektes\b/g, 'konfektes'],
+    [/\bzel(?:e|a)jas konf\p{L}*/gu, 'zelejkonfektes'],
+    [/\bsokolades\b(?=.*\bbatonin)|(?<=\bbatonin\p{L}*\b.*)\bsokolades\b/gu, ''],
+    [/\bsokolades tafelite\b/g, 'sokolade'],
+    [/\bsokolade\b(?=.*\bmaigums\b)|(?<=\bmaigums\b.*)\bsokolade\b/g, ''],
+    [/\bipasi (?=tumsa\b)/g, ''],
+    [/\bar vesel\p{L}*/gu, 'ar'],
+    [/\bar lazdu (?=riekst)/g, 'ar '],
+    [/\bjuras s\b/g, 'juras sali'],
+    [/\b\d+ ?(?:paka|pack)\b/g, ''],
+    [/\bxtra\b/g, 'extra'],
+    [/\bkit kat\b/g, 'kitkat'],
+    [/\b(fresh|sweet|spear) mint\b/g, '$1mint'],
+    [/\bsauer brenner\b/g, 'sauerbrenner'],
+    [/\bpure chocolate\b/g, 'pure'],
+    [/\bskriveru saldumi\b/g, 'skriveru'],
+    [/\bkakao (?=cepumi oreo\b)/g, ''],
+    [/\b(?:excellence|exc)\b(?=.*\blindt\b)|(?<=\blindt\b.*)\b(?:excellence|exc)\b/g, ''],
+    [/\bnestle\b(?=.*\bafter eight\b)|(?<=\bafter eight\b.*)\bnestle\b/g, ''],
+    [/\bcepumi (?=.*\bpiparkukas\b)|(?<=\bpiparkukas\b.*)\bcepumi\b/g, ''],
+    // Nuts and dried fruit: "Rieksti Ādažu" are peanuts, "Seberger".
+    [/\brieksti (?=adazu\b)/g, 'zemesrieksti '],
+    [/\bseberger\b/g, 'seeberger'],
+    // Frozen food: "Farmfrites" / "FARM FRITES", "Risotto", "ar salami un čorizo desu", "Dr. Oetker Grande".
+    [/\bfarm frites\b/g, 'farmfrites'],
+    [/\brisotto\b/g, 'risoto'],
+    [/\b(corizo|salami|pepperoni) desu\b/g, '$1'],
+    [/(?<=\bpica\b.*)\b(?:dr oetker )?(?:la mia )?grande\b/g, 'la mia grande'],
+    // Water and soft drinks: "Dzeramais ūdens" / "Ūdens", "Avota ūdens", "Dab. minerālūdens",
+    // "Gāzēts dzēriens-toniks", "Sulas dzēriens", "bezalkoholisks", "Fanta Orange", "Zero Sugar".
+    [/\b(?:dz|dzer|dzeram\p{L}*) (?=ud(?:ens)?\b)/gu, ''],
+    [/\bavota (?=udens\b)/g, ''],
+    [/\b(?:dabig\p{L}*|dab)(?= mineralud)|(?<=\bmineralud\p{L}*\b.*)\bdabig\p{L}*/gu, 'dabigais'],
+    [/\bdzeriens toniks\b/g, 'dzeriens'],
+    [/\baloe vera\b/g, 'aloe'],
+    [/\bbezalk\p{L}*(?=.*\b(?:dzer\p{L}*|limonade|kvas\p{L}*)\b)|(?<=\b(?:dzer\p{L}*|limonade|kvas\p{L}*)\b.*)\bbezalk\p{L}*/gu, ''],
+    [/\bsulas (?=dzer)/g, ''],
+    [/\bdzer\p{L}*(?=.*\blimonade\b)|(?<=\blimonade\b.*)\bdzer\p{L}*/gu, ''],
+    [/\bfanta (?:orange|apelsinu)\b/g, 'fanta'],
+    [/\bzero sugar\b/g, 'zero'],
+    [/\bar saldin\p{L}*/gu, ''],
+    [/\btonic water\b/g, 'tonic'],
+    [/\blemon\b(?=.*\b(?:alus|dzeriens|sidrs|limonade|udens)\b)|(?<=\b(?:alus|dzeriens|sidrs|limonade|udens)\b.*)\blemon\b/g, 'citronu'],
+    [/\bdynami t\b/g, 'dynamit'],
+    [/\benergy\b(?=.*\bmonster\b)|(?<=\bmonster\b.*)\benergy\b/g, ''],
+    // Beer, cider and wine: "Alus IĻĢUCIEMA Medalus" / "Medalus Iļģuciema", "Cēsu Brūža", "b/a", "Vino Verde".
+    [/\balus (?=.*\bmedalus\b)|(?<=\bmedalus\b.*)\balus\b/g, ''],
+    [/\balus (?:dzeriens|dzer|dz)\b/g, 'alus'],
+    [/\bcesu (?=bruza\b)/g, ''],
+    [/\brudzu graudu\b/g, 'rudzugraudu'],
+    [/\bmeza ogu\b/g, 'mezaogu'],
+    [/\bmuncher\b/g, 'munchner'],
+    [/\b(?:bezalk\p{L}*|b a)(?!\p{L})/gu, 'bezalkoholiskais'],
+    [/\bvino (?=verde\b)/g, ''],
+    [/\b(?:le )?grand noir\b/g, 'le grand noir'],
+    // Spirits: "Arsenič" / "ARSENITCH", "J.WALKER", "Tekila Sierra Tequila", "Degvīns ... Vodka", "Džins ... Gin".
+    [/\barsenic\b/g, 'arsenitch'],
+    [/\bmoskovskaja\b/g, 'moskovskaya'],
+    [/\bosobaja\b/g, 'osobaya'],
+    [/\bj walker\b/g, 'johnnie walker'],
+    [/\btequila\b(?=.*\btekila\b)|(?<=\btekila\b.*)\btequila\b/g, ''],
+    [/\bvodka\b(?=.*\bdegvins\b)|(?<=\bdegvins\b.*)\bvodka\b/g, ''],
+    [/\bgin\b(?=.*\bdzins\b)|(?<=\bdzins\b.*)\bgin\b/g, ''],
+    [/\bv s o p\b/g, 'vsop'],
+    [/\bx o\b/g, 'xo'],
+    [/\b(?:bl|blend) malt\b/g, 'blended'],
+    [/(?<=\bviskijs\b.*)\b(?:single malt|s malt|sm|malt)\b/g, ''],
+    [/\btropisk\p{L}*/gu, 'tropical'],
+    [/\bkaste\b/g, 'gb'],
+    // Toiletries: "Zobu p.", "Zobu b.", "Zobu suka", "Mutes skal. līdz.", "Himalaya Herbals", "Splat Pro.",
+    // "Dzintars" (Maxima leaves it out), "SEAL COSMETICS", "Palmolive Naturals", "Gabaliņziepes", "OS" for Old Spice.
+    [/\bzobu p\b/g, 'zobu pasta'],
+    [/\bzobu (?:b|suka)\b/g, 'zobu birste'],
+    [/\bmutes skal\p{L}* (?:lidz\p{L}*|l)\b/gu, 'mutes skalojamais lidzeklis'],
+    [/\b(?:vid miksta|vid miks)\b/g, 'medium'],
+    [/(?<=\bzobu birst\p{L}*\b.*)\bmiksta\b/gu, 'soft'],
+    [/\bhimalaya herbals\b/g, 'himalaya'],
+    [/\bsplat (?:pro|profes\p{L}*)\b/gu, 'splat'],
+    [/\b(?:dzintars|dzin)\b/g, ''],
+    [/\bseal cosmetics\b/g, 'seal'],
+    [/\bseal (?=clearly\b)/g, ''],
+    [/(?<=\bpalmolive\b.*)\b(?:naturals?|nat)\b/g, ''],
+    [/\bgabal\p{L}*ziepes\b/gu, 'ziepes'],
+    [/\bos\b(?=.*\b(?:dusas|dezodorants|antiperspirants)\b)|(?<=\b(?:dusas|dezodorants|antiperspirants)\b.*)\bos\b/g, 'old spice'],
+    [/\b(?:loreal )?men expert\b/g, 'loreal men expert'],
+    [/\bjohnsons baby\b/g, 'johnsons'],
+    // Hair care: "Fructis" / "GARNIER FRUCTIS", "Elseve" / "L'OREAL ELSEVE", "H&S", "Maska m.", "Taft x Gliss".
+    [/\b(?:garnier )?fructis\b/g, 'garnier fructis'],
+    [/\b(?:loreal )?elseve\b/g, 'loreal elseve'],
+    [/\bloreal (?:paris|p)\b/g, 'loreal'],
+    [/\bh s\b/g, 'head shoulders'],
+    [/\bhair fall\b/g, 'hairfall'],
+    [/\bgood bye\b/g, 'goodbye'],
+    [/\bmaska (?:m|matiem)\b/g, 'matu maska'],
+    [/\bmatu veidosan\p{L}*/gu, ''],
+    [/\btaft ?x ?gliss\b|\btaftxgliss\b/g, 'taft gliss'],
+    [/\b7 zal\p{L}*/gu, '7 zales'],
+    // Cleaning: "WC bloks" / "Tualetes bloks", "G.atsv." / "Gaisa atsvaidzinātājs".
+    [/\bwc\b/g, 'tualetes'],
+    [/\bg atsv\p{L}*/gu, 'gaisa atsvaidzinatajs'],
+    // Laundry and dishes: "41MR" / "41m.r.", "Šķid. veļas mazg. līdz.", "Veļas mazgāšan. pulveris" / "Veļas pulveris",
+    // "mazgājamais" / "mazgāšanas", "Tr.mazg.kaps.".
+    [/\b(\d+) m r\b/g, '$1 mr'],
+    [/\b(?:skid\p{L}*|sk) (?=vel)/gu, ''],
+    [/\bmazg\p{L}* (?=pulveris\b)/gu, ''],
+    [/\bmazgajam\p{L}*/gu, 'mazgasanas'],
+    [/\btr (?=mazg)/g, 'trauku '],
+    // Pet food: "Kaķu konservi" / "Konservēta kaķu barība", "Sausā suņu barība", "JosiDog" / "JOSI", "Kārums".
+    [/\b(?:konservi|kons)\b(?=.*\b(?:kaku|kakiem|sunu|suniem)\b)|(?<=\b(?:kaku|kakiem|sunu|suniem)\b.*)\b(?:konservi|kons)\b/g, 'konserveta bariba'],
+    [/\bsausa (?=(?:\p{L}+ )?barib)/gu, ''],
+    [/\bjosi(?:dog|cat)\b/g, 'josi'],
+    [/\bdenta stix\b/g, 'dentastix'],
+    [/\bkarums\b/g, 'gardums'],
+    // Batteries: "LR6" is AA, "1.5V", "CR2032" / "2032".
+    [/\blr 6\b/g, 'aa'],
+    [/\blr 03\b/g, 'aaa'],
+    [/\b(?:1\.5|3) v\b/g, ''],
+    [/\b(?:cr|lithium) (?=(?:cr )?20\d\d\b)/g, ''],
+    // Shaving: "Vienr. skuvekļi" / "Vienreiz lietojamie skuvekļi", "Venus" / "GILLETTE VENUS", "pēc sk.".
+    [/\bvienr\p{L}*(?: lietojam\p{L}*)?/gu, 'vienreizejie'],
+    [/\b(?:gillette )?venus\b/g, 'gillette venus'],
+    [/\bpec sk\b/g, 'pec skusanas'],
+    [/\blady\b(?=.*\bskuv)|(?<=\bskuv\p{L}*\b.*)\blady\b/gu, 'sievietem'],
+  ];
+  // Type words one shop puts in front of a product: "Garšviela Santa Maria kartupeļiem" / "Piedeva kartupeļiem",
+  // "Konservēti zaļie zirnīši" / "Zaļie zirnīši", "Zāļu tēja Možums liepziedu" / "Liepziedu tēja".
+  // Each word says what kind of product it is, so two listings may not each drop a different kind.
+  private readonly groceryFillerWords = new Map<string, string>([
+    ...['garsviela', 'garsvielas', 'garsvielu', 'garsv', 'piedeva', 'garsaugu', 'maisijums', 'mais']
+      .map((word): [string, string] => [word, 'seasoning']),
+    ...['konserveti', 'konservetas', 'konserveta', 'konservets', 'konservetie', 'konservetais']
+      .map((word): [string, string] => [word, 'canned']),
+    ['zalu', 'herbal'],
+    ['dabigais', 'water'],
+    ['matu', 'hair'],
+    ['sejas', 'face'],
+    ['sejai', 'face'],
+    ...['tirisanas', 'tiris', 'tir'].map((word): [string, string] => [word, 'cleaning']),
+    ['vienreizejie', 'razor'],
+    ...['konfektes', 'konfekte', 'konf', 'koslajamas', 'koslajama', 'koslaja', 'kosl']
+      .map((word): [string, string] => [word, 'candy']),
+    ...['zavetas', 'zaveti', 'zavets', 'zaveta', 'zavetu', 'zavetie']
+      .map((word): [string, string] => [word, 'dried']),
+    ...['saldeti', 'saldetas', 'saldets', 'saldeta', 'saldetu', 'saldetie', 'sald']
+      .map((word): [string, string] => [word, 'frozen']),
+    ...['gaisais', 'gaiss', 'gais', 'lageris']
+      .map((word): [string, string] => [word, 'beer']),
+  ]);
+  // Words that one shop adds to the same product ("Šķīstošā kafija NESCAFE Classic Strong" / "Nescafe Strong").
+  // A listing may leave one out, but two different ones still tell products apart.
+  private readonly optionalDescriptors: readonly (readonly [RegExp, string])[] = [
+    [/^(?:klasisk\p{L}*|klasik\p{L}*|classic)$/u, 'classic'],
+    [/^premium$/, 'premium'],
+    [/^original\p{L}*$/u, 'original'],
+    [/^regular$/, 'regular'],
+    [/^arabica$/, 'arabica'],
+  ];
+  private readonly carbonation: readonly (readonly [RegExp, string])[] = [
+    [/\bviegli gaz\p{L}*/gu, 'light'],
+    [/\b(?:negaz\p{L}*|neg)\b/gu, 'still'],
+    [/\bgaz\p{L}*/gu, 'sparkling'],
+  ];
+  private readonly wineWords = /^(?:b|s|r) v\b|\b(?:vins|baltv\w*|sarkanv\w*|rozavins)\b/;
+  private readonly wineColours: readonly (readonly [RegExp, string])[] = [
+    [/^b v\b|\b(?:balt v|baltv|baltvins)\b|(?<=\bvins\b.*)\b(?:balts|baltais|white|wht)\b|\b(?:balts|baltais|white|wht)\b(?=.*\bvins\b)/g, 'white'],
+    [/^s v\b|\b(?:sarkan v|sarkanv|sarkanvins)\b|(?<=\bvins\b.*)\b(?:sarkans|sarkanais|red)\b|\b(?:sarkans|sarkanais|red)\b(?=.*\bvins\b)/g, 'red'],
+    [/^r v\b|\b(?:roza vins|rozavins)\b/g, 'rose'],
+  ];
+  private readonly toiletries = /\b(?:dusas|sampuns|samp|dezod\p{L}*|dez|antiperspirants|losjons|skusan\p{L}*|skus|skuv\p{L}*|ziepes|krems|zeleja|serums|balzams)\b/u;
+  private readonly nutsAndSeeds = /\b(?:\p{L}*rieksti|\p{L}*rieksts|seklas|mandeles|pistacijas|kodoli)\b/u;
+  // Cooking oil says whether it is refined: "Kokosr. eļļa ... rafin." / "Eļļa ... neraf." / "pirmā spieduma".
+  private readonly cookingOil = /\b(?:ella|ellas|ellu|olivella|olivellas)\b/;
+  private readonly oilRefinement: readonly (readonly [RegExp, 'yes' | 'no'])[] = [
+    [/\b(?:nerafin\p{L}*|neraf|pirma spieduma|auksta spieduma|auksti spiest\p{L}*)\b/gu, 'no'],
+    [/\b(?:rafin\p{L}*|raf)\b/gu, 'yes'],
+  ];
+  // Sausages are made one way, so a shop may leave out "vārīta" or "karsti kūpināta".
+  private readonly sausageWords = /\b(?:\p{L}*desa|\p{L}*desinas|cisini|sardeles|salami|servelade|kabanos|fuet\p{L}*|bekons|rulete)\b/u;
+  private readonly sausageProcessing: readonly (readonly [RegExp, string])[] = [
+    [/\b(?:karsti|k) kup\p{L}*/gu, 'hot-smoked'],
+    [/\bauksti kup\p{L}*/gu, 'cold-smoked'],
+    [/\bpuskupinat\p{L}*/gu, 'semi-smoked'],
+    [/\bpuszavet\p{L}*/gu, 'semi-dried'],
+    [/\b(?:vitinat|zavet)\p{L}*/gu, 'dried'],
+    [/\bvarit(?:a|s|i|ie|as)\b/g, 'boiled'],
+    [/\bkupinat\p{L}*/gu, ''],
+  ];
+  // Shops' own brands are different products even when everything else matches.
+  private readonly privateLabels = /\b(?:well done|farm milk|rimi|maxima|smart|extra line)\b/;
+  // Producers that one shop often leaves out of the name ("Kūciņas Vēja pikas" / "... STABURADZE").
+  private readonly omittedSuppliers = new Set([
+    'staburadze', 'pellija', 'latvijas maiznieks', 'dimdini', 'ezerkaulini', 'garisi', 'pri', 'leafood',
+    'verry berry', 'hanzas maiznica', 'hm', 'liepkalni', 'lielezers', 'flora', 'izcep pats', 'siera nams',
+    'jaunpils', 'cesvaine', 'dona', 'selga', 'laima', 'loreal',
+  ]);
+  private readonly brandStopWords = new Set([
+    'uht', 'bio', 'eco', 'eko', 'xl', 'xxl', 'xs', 'lv', 'eu', 'dop', 'igp', 'pet', 'spf', 'bbq', 'ipa', 'kg',
+    'ml', 'gab', 'gb', 'vp', 'nr', 'pcs', 'mix', 'xxxl', 'led', 'usb', 'tv', 'premium', 'bib',
+  ]);
 
   private readonly descriptiveWords = new Set([
     'ar', 'bez', 'balta', 'baltais', 'bio', 'bruns', 'cukurs', 'dabigs', 'dzeriens', 'eko',
@@ -513,6 +880,9 @@ export class ProductMatcherService {
     for (const bucket of similarBuckets.values()) {
       this.matchSimilarNames(bucket, matches);
     }
+    for (const bucket of similarBuckets.values()) {
+      this.matchMissingBrand(bucket, matches);
+    }
 
     const groups: ProductResultGroup[] = [];
     const visibleMatches = new Map<ProductMatchCandidate[], ProductResultGroup>();
@@ -558,8 +928,14 @@ export class ProductMatcherService {
       return this.identifyDiaper(product, title);
     }
     const babyFood = grocery && this.babyFoodBrands.test(title) && this.babyFoodTypes.test(title);
-    const ages = babyFood ? new Set(Array.from(title.matchAll(this.babyFoodAge), ([, fromMonths, years, months]) =>
-      years ? Number(years) * 12 : Number(fromMonths ?? months ?? 0))) : undefined;
+    // An age glued to a word: "TUTTELI 4 Junior24+", "Frisolac Gold Pep Ac0-12 mēn.", "gran.6m.+".
+    const babyTitle = babyFood
+      ? title.replace(/(?<=[\p{L}.,])(?=\d{1,2}\s*(?:\+|[-–]\s*\d|m\b|men))/gu, ' ')
+      : title;
+    const ages = babyFood ? new Set(Array.from(babyTitle.matchAll(this.babyFoodAge),
+      ([, fromMonths, years, months, startMonths, fromYears]) => years || fromYears
+        ? Number(years ?? fromYears) * 12
+        : Number(fromMonths ?? months ?? startMonths ?? 0))) : undefined;
     if (ages && ages.size > 1) {
       return null;
     }
@@ -567,7 +943,22 @@ export class ProductMatcherService {
     if (household === null) {
       return null;
     }
-    const packTitle = babyFood ? title.replace(this.babyFoodAge, ' ') : household?.title ?? title;
+    let packTitle = babyFood ? babyTitle.replace(this.babyFoodAge, ' ') : household?.title ?? title;
+    if (grocery) {
+      // "Kafijas krējums 10gx10gab." is "10x10g".
+      packTitle = packTitle.replace(/(\d+(?:\.\d+)?)\s*(g|ml)\s*x\s*(\d+)\s*(?:gab|gb)\b\.?/g, '$3x$1$2')
+        // "Ievārījums Spilva apelsīnu 380gr".
+        .replace(/(?<=\d)\s*gr\b\.?/g, 'g')
+        // A deposit or can mark glued to the volume: "0,5LD", "0,568Lsk.D"; a wine vintage: "Pinot Grigio '19".
+        .replace(/(\d\s*(?:ml|l))(?=(?:sk|st|d)\b)/g, '$1 ')
+        .replace(/(?<!\S)['’`]\d{2}\b/g, ' ')
+        // Net and drained weight without the second unit: "Marinēti pipari 330g/150".
+        .replace(/(\d+(?:\.\d+)?\s*g)\s*\/\s*(\d+(?:\.\d+)?)(?![\d.]|\s*(?:g|kg|ml|l)\b)/g, '$1/$2g')
+        // A count after the weight: "Suņu konservi Pedigree junior 100gx4".
+        .replace(/(\d+(?:\.\d+)?)\s*(g|ml)\s*x\s*(\d+)\b(?!\s*(?:g|ml|kg|l|gab|gb)\b)/g, '$3x$1$2')
+        // A pack written onto the last word: "Sarkanā samta kūka400g".
+        .replace(/(?<=\p{L}{3})(?=\d+(?:\.\d+)?(?:kg|g|ml|l)\b)/gu, ' ');
+    }
     const packs = Array.from(packTitle.matchAll(this.pack));
     if (packs.length > 2) {
       return null;
@@ -600,6 +991,143 @@ export class ProductMatcherService {
     if (babyFood) {
       name = this.normalizeBabyFood(name);
     }
+    for (const [pattern, replacement] of this.groceryWording) {
+      name = name.replace(pattern, replacement);
+    }
+    if (/\bmatu kr(?:asa)?\b/.test(name)) {
+      const line = this.hairDyeLines.find(([pattern]) => pattern.test(name))?.[1];
+      const shade = name.replace(/\bnr (?=\d)/g, '')
+        .match(/(?<![\d.])\d{1,3}(?:\.\d{1,2})?(?: \d{1,3}(?:\.\d{1,2})?){0,2}(?![\d.])/);
+      if (line && shade) {
+        name = `matu krasa ${line} ${shade[0]}`;
+      }
+    }
+    // Details only one shop may mention: sliced bread, UHT milk, drinking yogurt.
+    const details: {
+      sliced?: 'yes';
+      uht?: 'yes';
+      drinkable?: 'yes';
+      processing?: string;
+      refined?: 'yes' | 'no';
+      roasted?: 'yes';
+      carbonation?: string;
+      wineColour?: string;
+      gender?: string;
+    } = {};
+    name = name
+      .replace(/\b(?:sagriezt(?:a|s|i)|sagriez|sagr)\b/g, () => {
+        details.sliced = 'yes';
+        return ' ';
+      })
+      .replace(/\buht\b/g, () => {
+        details.uht = 'yes';
+        return ' ';
+      })
+      .replace(/\bdzeramais (?=jogurts\b)/g, () => {
+        details.drinkable = 'yes';
+        return ' ';
+      });
+    if (pack?.unit === 'g') {
+      name = name.replace(/\bsk\b/g, 'skeles');
+    }
+    // Nuts and seeds: "Saulespuķu sēklas Fishka grauzd. ar sāli" / "FISHKA ar sāli", "sālīti" / "ar sāli".
+    if (this.nutsAndSeeds.test(name)) {
+      name = name
+        .replace(/\b(?:krasni )?(?:grauzdet\p{L}*|grauzd|grauz|gr|cept(?:i|as|s|a|ie))\b/gu, () => {
+          details.roasted = 'yes';
+          return ' ';
+        })
+        .replace(/\b(?:ar )?salit(?:i|as|s|a|ie)\b/g, 'ar sali');
+    }
+    // Drinks: "Gāzēts dzēriens 7UP" / "Gāz.dzēriens 7UP", "Avota ūdens LIELBĀTA negāzēts" / "Avota ūdens Lielbāta".
+    if (pack?.unit === 'ml') {
+      const carbonation = new Set<string>();
+      for (const [pattern, kind] of this.carbonation) {
+        name = name.replace(pattern, () => {
+          carbonation.add(kind);
+          return ' ';
+        });
+      }
+      if (carbonation.size > 1) {
+        return null;
+      }
+      details.carbonation = carbonation.values().next().value;
+    }
+    // Wine: "B.v. Doppio Passo Pinot Grigio" / "Vīns DOPPIO PASSO PINOT GRIG", "Mucho Mas White" / "MUCHO MAS balts".
+    if (this.wineWords.test(name)) {
+      const colours = new Set<string>();
+      for (const [pattern, colour] of this.wineColours) {
+        name = name.replace(pattern, (word) => {
+          colours.add(colour);
+          return /^(?:balts|baltais|white|wht|sarkans|sarkanais|red)$/.test(word) ? ' ' : 'vins';
+        });
+      }
+      if (colours.size > 1) {
+        return null;
+      }
+      details.wineColour = colours.values().next().value;
+    }
+    // Toiletries for men or women: "Dušas želeja vīr. Nivea Men Total Relax" / "NIVEA Men Total Relax".
+    if (this.toiletries.test(name)) {
+      const genders = new Set<string>();
+      name = name
+        .replace(/\b(?:for men|men|vir|virie\p{L}*)\b/gu, () => {
+          genders.add('men');
+          return ' ';
+        })
+        .replace(/\b(?:for women|women|siev\p{L}*)\b/gu, () => {
+          genders.add('women');
+          return ' ';
+        });
+      if (genders.size > 1) {
+        return null;
+      }
+      details.gender = genders.values().next().value;
+    }
+    if (this.cookingOil.test(name)) {
+      const refinement = new Set<'yes' | 'no'>();
+      for (const [pattern, refined] of this.oilRefinement) {
+        name = name.replace(pattern, () => {
+          refinement.add(refined);
+          return ' ';
+        });
+      }
+      if (refinement.size > 1) {
+        return null;
+      }
+      details.refined = refinement.values().next().value;
+    }
+    if (this.sausageWords.test(name)) {
+      const methods = new Set<string>();
+      for (const [pattern, method] of this.sausageProcessing) {
+        name = name.replace(pattern, () => {
+          if (method) {
+            methods.add(method);
+          }
+          return ' ';
+        });
+      }
+      if (methods.size > 1) {
+        return null;
+      }
+      details.processing = methods.values().next().value;
+      name = name.replace(/\b(?:skeles|skel)\b/g, () => {
+        details.sliced = 'yes';
+        return ' ';
+      });
+      // "Puskūpināta Dāņu Salami desa": the sausage type already says "desa".
+      if (/\b(?:salami|servelade|fuet\p{L}*)\b/u.test(name)) {
+        name = name.replace(/\bdesa\b/g, ' ');
+      }
+    }
+    // Herring fillets in a sauce are marinated whether or not the shop says so.
+    if (/\bsilk\p{L}*\b/u.test(name)) {
+      name = name.replace(/\bmarin(?:et\p{L}*)?\b/gu, ' ');
+    }
+    // "Gardmaize" already says it is bread: "Maize Gardmaize senču".
+    if (/\b\p{L}{3,}maize\b/u.test(name)) {
+      name = name.replace(/\bmaize\b/g, ' ');
+    }
 
     const additional = packs.length === 2 && pack
       ? this.readAdditionalMeasure(packTitle, name, pack, packs)
@@ -614,22 +1142,27 @@ export class ProductMatcherService {
       }
     }
     const weighed = !pack && this.isWeighedGrocery(product, name);
-    const singleItem = !pack && this.grocerySingleItems.test(name);
+    // A toothbrush is one item whether or not the shop adds "1gab.".
+    const onePiece = pack?.unit === 'pieces' && pack.count === 1 && pack.amount === 1000;
+    const singleItem = (!pack || onePiece) && this.grocerySingleItems.test(name);
     if (!pack && !weighed && !singleItem) {
       return null;
     }
 
     const packaging = new Set<string>();
     if (weighed) {
-      name = name.replace(/\b(?:kg|sver(?:ams|ama|ami)?)\b/g, ' ')
+      name = name.replace(/\b(?:kg|sver(?:ams|ama|ami)?|sv)\b/g, ' ')
         .replace(this.weighedPackaging, () => {
           packaging.add('prepacked');
           return ' ';
         });
     }
+    // Maxima marks bottles with a deposit: "Ledus tēja NESTEA persiku 1,5L D".
+    if (pack?.unit === 'ml') {
+      name = name.replace(/\s+d\s*$/, '');
+    }
     if (pack?.unit === 'ml' && this.groceryBeverages.test(name)) {
       name = name
-        .replace(/\s+d$/, '')
         .replace(/\b(?:sk|skd|skard(?:a|ene)?)\b/g, () => {
           packaging.add('tin');
           return ' ';
@@ -638,7 +1171,7 @@ export class ProductMatcherService {
           packaging.add('pet');
           return ' ';
         })
-        .replace(/\bstikla\b(?!\s+pud)/g, () => {
+        .replace(/\b(?:stikla\b(?!\s+pud)|st\b)/g, () => {
           packaging.add('glass');
           return ' ';
         });
@@ -654,9 +1187,19 @@ export class ProductMatcherService {
     }
 
     const percentages = Array.from(name.matchAll(this.percentage));
-    const percentage = percentages.length === 1 ? percentages[0][1] : undefined;
+    let percentage = percentages.length === 1 ? percentages[0][1] : undefined;
     if (percentage !== undefined) {
       name = name.replace(this.percentage, ' ');
+    }
+    // Fat-free and skimmed: "Beztauku kefīrs 0,08%" / "Kefīrs beztauku 0%", "Vājpiena biezpiens 0,5%" / "Biezpiens 0,5%".
+    if (percentage !== undefined && Number(percentage) <= 0.5) {
+      percentage = 'up to 0.5';
+      name = name.replace(/\b(?:beztauku|vajpiena)\b/g, ' ');
+    }
+    // "Alus Leffe Blonde 0%" is "Alus LEFFE Blonde bezalk. 0%".
+    if (percentage === 'up to 0.5' && /\b(?:alus|medalus|sidrs|vins|kokteilis)\b/.test(name)
+      && !/\bbezalkoholiskais\b/.test(name)) {
+      name = `${name} bezalkoholiskais`;
     }
     if (percentage === '9' && /\bbiezpiens\b/.test(name)) {
       name = name.replace(/\bpilnpiena\b/g, ' ');
@@ -665,6 +1208,10 @@ export class ProductMatcherService {
     const productNumber = numbers.length === 1 ? numbers[0][1] : undefined;
     if (productNumber !== undefined) {
       name = name.replace(this.productNumber, ' ');
+      // Italpasta numbers its shapes, which shops name in Italian or Latvian ("Nr.51 Chifferini" / "Nr.51 Radziņi").
+      if (/\bitalpasta\b/.test(name)) {
+        name = `makaroni italpasta nr${productNumber}${/\bpilngraudu\b/.test(name) ? ' pilngraudu' : ''}`;
+      }
     }
 
     const nameWords: string[] = name.match(/\p{L}+/gu) ?? [];
@@ -674,16 +1221,20 @@ export class ProductMatcherService {
       return null;
     }
     const tokens = this.nameTokens(name);
-    const basis = additional?.pack ?? pack ?? (weighed ? 'perKg' : 'perPiece');
+    const basis = additional?.pack ?? (singleItem ? undefined : pack) ?? (weighed ? 'perKg' : 'perPiece');
     return {
       product,
       key: JSON.stringify(['product', tokens, basis]),
       kind: 'product',
       tokens,
       similarityKey: JSON.stringify(['product', basis]),
+      brandWords: grocery ? this.brandWords(product.name) : undefined,
+      unitPrice: this.unitPrice(product),
       variant: {
+        ...details,
         packaging: packaging.values().next().value,
         volume: additional?.volume,
+        pieces: additional?.pieces,
         drainedWeight: additional?.drainedWeight,
         percentage,
         productNumber,
@@ -698,12 +1249,21 @@ export class ProductMatcherService {
     const unitPrice = typeof product.pricePerUnit === 'string' ? product.pricePerUnit.trim() : '';
     const pricePerKg = /\/\s*kg\s*$/i.test(unitPrice);
     return this.weighedGroceryTypes.test(name) && this.weighedGroceryBrands.test(name)
-      && (/\bkg\b/.test(name) ? !unitPrice || pricePerKg : this.weighedPackaging.test(name) && pricePerKg);
+      && (/\bkg\b/.test(name)
+        ? !unitPrice || pricePerKg
+        : (this.weighedPackaging.test(name) || this.weighedMarker.test(name)) && pricePerKg);
   }
 
   private normalizeBabyFood(name: string): string {
     if (!/\bbez\b/.test(name)) {
       name = name.replace(/\b(?:ar|un)\b/g, ' ');
+    }
+    // "Biezenis Rūdolfs Brokoļu zīd. no 4m.", "Biezenis burciņā", "Rīsu putra Holle mazuļiem", "Smūtijs SEMPER".
+    name = name.replace(/\b(?:zid|zidainiem|vecuma|mazuliem|burcina)\b/g, ' ')
+      .replace(/\bsmutijs\b/g, 'biezsula');
+    // Milupa porridge is made with milk unless it says otherwise.
+    if (/\bmilupa\b/.test(name)) {
+      name = name.replace(/\bpiena (?=.*\bputra\b)|(?<=\bputra\b.*)\bpiena\b/g, ' ');
     }
     if (/\brudolfs\b/.test(name)) {
       name = name.replace(/\bbiezsula\b/g, 'sula')
@@ -1050,7 +1610,16 @@ export class ProductMatcherService {
       }
     }
 
-    const preservedVegetable = /\b(?:gurki|gurkisi|tomati|kaposti|bietes|olivas|pupinas|zirnisi|kukuruza)\b/.test(name)
+    // Bakery packs such as "Burgeru maizītes 4gab. 300g": the weight is the pack, the count is a detail
+    // only some shops give. Elsewhere (coffee capsules) a count with a weight stays ambiguous.
+    const pieces = first.unit === 'pieces' ? first : second.unit === 'pieces' ? second : undefined;
+    const weight = pieces === first ? second : first;
+    const bakery = /\b(?:maiz\p{L}*|bulcin\p{L}*|baget\p{L}*|panini|rikas|kruasan\p{L}*|virtul\p{L}*|pita)\b/u.test(name);
+    if (bakery && pieces && (weight.unit === 'g' || weight.unit === 'ml') && ['', '.', ','].includes(separator)) {
+      return { pack: weight, pieces: pieces.amount / 1000 };
+    }
+
+    const preservedVegetable = /\b(?:gurki|gurkisi|tomati|kaposti|bietes|olivas|pupinas|zirnisi|kukuruza|pipari|peperoni|paprika|jalapeno|senes|sampinjoni|kabaci)\b/.test(name)
       && /\b(?:marineti|marinetas|skabeti|saliti|konserveti|konserveta)\b/.test(name);
     const preservedFish = /\b(?:silku|bretlinu) filej(?:a|as)\b/.test(name)
       || (/\b(?:tuncis|tunca|sardines)\b/.test(name) && /\b(?:sava sula|ella|konserveti|konservets)\b/.test(name));
@@ -1098,6 +1667,13 @@ export class ProductMatcherService {
       .replace(this.produceGrade, ' ')
       .replace(this.produceSizeLabel, ' ')
       .replace(/\bgurkis\b/g, 'gurki')
+      .replace(/\bkirbji\b/g, 'kirbis')
+      .replace(/\bkaposts\b/g, 'kaposti')
+      .replace(/\bkalis\b/g, 'kali')
+      .replace(/\bseleriju\b/g, 'selerijas')
+      .replace(/\bsakne\b/g, 'saknes')
+      // Synonyms one shop adds: "Koriandrs Kinza", "Hurma Persimon".
+      .replace(/\b(?:kinza|persimon)\b/g, ' ')
       .replace(/\blaims\b/g, 'laimi')
       .replace(/\bmelone\b/g, 'melones')
       .replace(/\bananass\b/g, 'ananasi')
@@ -1120,7 +1696,7 @@ export class ProductMatcherService {
       .replace(/\bmelones canta loupe\b/g, 'melones kantalupe')
       .replace(/\bmelones piel de sapo\b/g, 'melones piel sapo')
       .replace(/\bvinogas red globe sarkani\b/g, 'vinogas red globe')
-      .replace(/\b(?:rimi|well done|extra line|kg|gab|gb|sveram(?:i|ie)|sver|kalibrs)\b/g, ' ')
+      .replace(/\b(?:rimi|well done|extra line|kg|gab|gb|sveram(?:i|ie)|sver|kalibrs|faseti)\b/g, ' ')
       .trim()
       .split(/\s+/);
     if (words.filter(word => this.produceKinds.has(word)).length !== 1
@@ -1174,9 +1750,6 @@ export class ProductMatcherService {
         maximumSize = Math.min(maximumSize, candidate.sizeRange.maximum ?? Infinity);
       }
       const details = Object.entries(candidate.variant).filter(([, value]) => value !== undefined);
-      if (details.length === 0 && !candidate.sizeRange) {
-        continue;
-      }
       for (const [attribute, value] of details) {
         const previous = knownDetails.get(attribute);
         if (previous !== undefined && previous !== value) {
@@ -1191,7 +1764,8 @@ export class ProductMatcherService {
     }
 
     // Missing details can match only when every shop has one candidate and the
-    // details that are present agree.
+    // details that are present agree. Otherwise offers with the same details
+    // (or with none at all) still match each other.
     if (detailsAgree && minimumSize <= maximumSize && this.linkOffers(bucket, matches)) {
       return;
     }
@@ -1232,8 +1806,13 @@ export class ProductMatcherService {
       candidate,
       bucket.filter((other) => other.product.id !== candidate.product.id && this.isSimilar(candidate, other)),
     ]));
-    const inShop = (candidate: ProductMatchCandidate, shop: number) =>
-      similar.get(candidate)!.filter((other) => other.product.id === shop);
+    // When a shop lists the same name with and without a detail ("izsmidzināms"), an offer with that
+    // detail pairs with the one that has it.
+    const inShop = (candidate: ProductMatchCandidate, shop: number) => {
+      const all = similar.get(candidate)!.filter((other) => other.product.id === shop);
+      const same = all.filter((other) => this.sameDetails(candidate, other));
+      return all.length > 1 && same.length === 1 ? same : all;
+    };
     const unmatched = () => bucket.filter((candidate) => !matches.has(candidate.product));
 
     // New groups among offers the first pass left on their own.
@@ -1242,7 +1821,9 @@ export class ProductMatcherService {
       for (const other of similar.get(candidate)!) {
         const onlyEachOther = !matches.has(other.product)
           && inShop(candidate, other.product.id).length === 1
-          && inShop(other, candidate.product.id).length === 1;
+          && inShop(candidate, other.product.id)[0] === other
+          && inShop(other, candidate.product.id).length === 1
+          && inShop(other, candidate.product.id)[0] === candidate;
         if (onlyEachOther) {
           const group = [...new Set([
             ...(linked.get(candidate) ?? [candidate]),
@@ -1296,13 +1877,152 @@ export class ProductMatcherService {
         return false;
       }
     }
-    const variant = b.variant as Record<string, unknown>;
-    for (const [attribute, value] of Object.entries(a.variant)) {
-      if (value !== undefined && variant[attribute] !== undefined && variant[attribute] !== value) {
-        return false;
+    if (!this.variantsAgree(a, b)) {
+      return false;
+    }
+    if (a.kind !== 'product') {
+      return this.sameNameWords(a.tokens, b.tokens, a.kind === 'pharmacy');
+    }
+    if (this.sameNameWords(this.comparableWords(a.tokens, true), this.comparableWords(b.tokens, true), false, true)) {
+      return true;
+    }
+    // "Pupiņu maisījums" / "Konservētas pupiņas": each drops a different kind of type word.
+    const kindsA = new Set(a.tokens.map((token) => this.groceryFillerWords.get(token)).filter(Boolean));
+    const kindsB = new Set(b.tokens.map((token) => this.groceryFillerWords.get(token)).filter(Boolean));
+    if (kindsA.size && kindsB.size && ![...kindsA].some((kind) => kindsB.has(kind))) {
+      return false;
+    }
+    const wordsA = this.comparableWords(a.tokens);
+    const wordsB = this.comparableWords(b.tokens);
+    if (this.sameNameWords(wordsA, wordsB, false, true)) {
+      return true;
+    }
+    // One listing may add "Classic", "Premium" or "Original"; two different ones are different products.
+    const [restA, describedA] = this.splitDescriptors(wordsA);
+    const [restB, describedB] = this.splitDescriptors(wordsB);
+    return describedA.length + describedB.length > 0 && (!describedA.length || !describedB.length)
+      && restA.length >= 2 && restB.length >= 2
+      && this.sameNameWords(restA, restB, false, true);
+  }
+
+  private splitDescriptors(words: readonly string[]): [string[], string[]] {
+    const rest: string[] = [];
+    const described: string[] = [];
+    // "Piena šokolāde MILKA Choco Jelly" / "Šokolāde Milka Choco Jelly": dark and white chocolate say so.
+    const chocolate = words.some((word) => /^sok(?:olad\p{L}*)?$/u.test(word));
+    for (const word of words) {
+      const descriptor = chocolate && word === 'piena'
+        ? 'milk'
+        : this.optionalDescriptors.find(([pattern]) => pattern.test(word))?.[1];
+      if (descriptor) {
+        described.push(descriptor);
+      } else {
+        rest.push(word);
       }
     }
-    return this.sameNameWords(a.tokens, b.tokens, a.kind === 'pharmacy');
+    return [rest, described];
+  }
+
+  private sameDetails(a: ProductMatchCandidate, b: ProductMatchCandidate): boolean {
+    const details = (candidate: ProductMatchCandidate) => JSON.stringify(Object.entries(candidate.variant)
+      .filter(([, value]) => value !== undefined).sort(([x], [y]) => x.localeCompare(y)));
+    return details(a) === details(b);
+  }
+
+  private variantsAgree(a: ProductMatchCandidate, b: ProductMatchCandidate): boolean {
+    const variant = b.variant as Record<string, unknown>;
+    return Object.entries(a.variant).every(([attribute, value]) =>
+      value === undefined || variant[attribute] === undefined || variant[attribute] === value);
+  }
+
+  /** Grocery names compared loosely: "ar ķiršiem" / "ķiršu", and no "un". */
+  private comparableWords(tokens: readonly string[], keepFiller = false): string[] {
+    const words = [...new Set(tokens
+      .filter((token) => token !== 'un' && token !== 'ar' && token !== 'and')
+      .map((token) => token.startsWith('ar_') ? token.slice(3) : token))];
+    if (keepFiller) {
+      return words;
+    }
+    const named = words.filter((word) => !this.groceryFillerWords.has(word));
+    return named.length >= 2 ? named : words;
+  }
+
+  /** A Latvian word without its ending: "kausēts" / "kausētais", "zemeņu" / "zemenēm". */
+  private wordStem(word: string): string {
+    return word.replace(/(?:ajiem|ajam|ajai|ajas|iem|ais|ajs|am|em|im|um|os|as|es|is|us|ai|ie|a|e|i|u|s|o)$/, '');
+  }
+
+  /** Listings that differ only by a producer one shop leaves out, with the same unit price or a known producer. */
+  private matchMissingBrand(
+    bucket: ProductMatchCandidate[],
+    matches: Map<ProductDto, ProductMatchCandidate[]>,
+  ): void {
+    const open = bucket.filter((candidate) => candidate.kind === 'product' && candidate.tokens
+      && !matches.has(candidate.product));
+    if (open.length < 2) {
+      return;
+    }
+    const withoutBrand = (branded: ProductMatchCandidate, plain: ProductMatchCandidate) => {
+      const brand = branded.brandWords ?? [];
+      const brandName = brand.join(' ');
+      if (!brand.length || this.privateLabels.test(brandName) || brand.some((word) => plain.tokens!.includes(word))) {
+        return false;
+      }
+      const rest = this.comparableWords(branded.tokens!.filter((token) => !brand.includes(token)));
+      const plainWords = this.comparableWords(plain.tokens!);
+      if (!this.variantsAgree(branded, plain) || !this.sameNameWords(plainWords, rest, false, true)) {
+        return false;
+      }
+      const samePrice = branded.unitPrice !== undefined && plain.unitPrice !== undefined
+        && Math.abs(branded.unitPrice - plain.unitPrice) <= Math.max(0.011, 0.015 * Math.max(branded.unitPrice, plain.unitPrice));
+      // Otherwise the rest must still name the product (three words or a capitalised product line such as
+      // "Saldskābmaize Kuršu"), and the producer must be one that shops leave out or the price close.
+      const named = plainWords.length >= 3 || this.hasProductLine(plain.product.name);
+      const closePrice = branded.unitPrice !== undefined && plain.unitPrice !== undefined
+        && Math.abs(branded.unitPrice - plain.unitPrice) <= 0.2 * Math.max(branded.unitPrice, plain.unitPrice);
+      return samePrice || (named && (this.omittedSuppliers.has(brandName) || closePrice));
+    };
+    const fits = (a: ProductMatchCandidate, b: ProductMatchCandidate) =>
+      a.product.id !== b.product.id && (withoutBrand(a, b) || withoutBrand(b, a));
+    const partners = (candidate: ProductMatchCandidate, shop: number) =>
+      open.filter((other) => other.product.id === shop && fits(candidate, other));
+    for (const candidate of open) {
+      if (matches.has(candidate.product)) {
+        continue;
+      }
+      for (const shop of new Set(open.map((other) => other.product.id))) {
+        const [other, ...more] = partners(candidate, shop);
+        if (other && !more.length && !matches.has(other.product)
+          && partners(other, candidate.product.id).length === 1) {
+          this.linkOffers([candidate, other], matches);
+          break;
+        }
+      }
+    }
+  }
+
+  /** A capitalised word after the first one, such as the product line in "Saldskābmaize Kuršu 375g". */
+  private hasProductLine(name: string): boolean {
+    const [, ...rest] = name.match(/[\p{L}][\p{L}'’.-]*/gu) ?? [];
+    return rest.some((word) => /^\p{Lu}\p{Ll}{2,}/u.test(word));
+  }
+
+  /** Words in capitals that name the producer, as one shop writes them: "Torte Roko STABURADZE 750g". */
+  private brandWords(name: string): string[] {
+    const words = name.match(/[\p{L}\d'’&.-]+/gu) ?? [];
+    const brand = words
+      .filter((word) => /\p{L}{2}/u.test(word) && word === word.toUpperCase() && word !== word.toLowerCase())
+      .map((word) => word.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/['’]/g, ''))
+      .flatMap((word) => word.match(/\p{L}+/gu) ?? [])
+      .filter((word) => !this.brandStopWords.has(word))
+      .flatMap((word) => word === 'sn' ? ['siera', 'nams'] : [word]);
+    return [...new Set(brand)];
+  }
+
+  private unitPrice(product: ProductDto): number | undefined {
+    const listed = typeof product.pricePerUnit === 'string' ? product.pricePerUnit.match(/(\d+(?:[.,]\d+)?)/) : null;
+    const value = listed ? Number(listed[1].replace(',', '.')) : NaN;
+    return Number.isFinite(value) && value > 0 ? value : undefined;
   }
 
   /**
@@ -1311,15 +2031,16 @@ export class ProductMatcherService {
    * words under three letters must be equal, and at least one brand-like
    * word must be spelled the same in both.
    */
-  private sameNameWords(a: readonly string[], b: readonly string[], pharmacy = false): boolean {
+  private sameNameWords(a: readonly string[], b: readonly string[], pharmacy = false, grocery = false): boolean {
     if (a.length !== b.length) {
       return false;
     }
     const isGeneric = (word: string) => pharmacy
       ? this.pharmacyDescriptiveWords.has(word)
       : this.descriptiveWords.has(word) || this.alcoholDescriptiveWords.has(word);
-    const sharesSpecificWord = a.some((word) => b.includes(word) && word.length > 2
-      && !isGeneric(word) && !/\d/.test(word));
+    const sharesSpecificWord = a.some((word) => word.length > 2 && !isGeneric(word) && !/\d/.test(word)
+      && (b.includes(word) || (grocery && word.length >= 4 && b.some((other) => other.length >= 4
+        && this.wordStem(other) === this.wordStem(word) && this.wordStem(word).length >= 3))));
     if (!sharesSpecificWord) {
       return false;
     }
@@ -1330,7 +2051,14 @@ export class ProductMatcherService {
       const [qualifierX, wordX] = x.includes('_') ? x.split('_') : ['', x];
       const [qualifierY, wordY] = y.includes('_') ? y.split('_') : ['', y];
       const [shorter, longer] = wordX.length <= wordY.length ? [wordX, wordY] : [wordY, wordX];
-      return qualifierX === qualifierY && shorter.length >= 3 && !/\d/.test(longer) && longer.startsWith(shorter);
+      if (qualifierX !== qualifierY || /\d/.test(longer)) {
+        return false;
+      }
+      if (shorter.length >= 3 && longer.startsWith(shorter)) {
+        return true;
+      }
+      const stem = this.wordStem(shorter);
+      return grocery && shorter.length >= 4 && stem.length >= 3 && stem === this.wordStem(longer);
     };
     // Pair the words one to one (a small bipartite matching).
     const partnerOf = new Map<number, number>();

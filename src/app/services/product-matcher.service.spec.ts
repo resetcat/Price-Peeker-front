@@ -1087,4 +1087,55 @@ describe('ProductMatcherService', () => {
 
     expect(groupedOffers([gel, gelSame, stick, stickSame])).toEqual([[gel, gelSame], [stick, stickSame]]);
   });
+
+  it('reads Wine Outlet wine abbreviations and allows another vintage strength for wine only', () => {
+    const outlet = offer(13, 'Baltv. Roche Mazet Sauvignon Blanc 11.5%, 0.75l, 11.5%');
+    const vynoteka = offer(12, 'Roche Mazet Sauvignon blanc 0,75L, 12%');
+    const red = offer(13, 'Sarkanv. Frontera Cabernet Sauvignon 12.5%, 0.75l, 12.5%');
+    const redVynoteka = offer(12, 'Frontera Cabernet Sauvignon 0,75 L, 12%');
+    const redSuperAlko = offer(14, 'Frontera Cabernet Sauvignon 13% 75cl');
+    const sparkling = offer(13, 'Dz.vīns Zonin Prosecco Cuvee 1821 11%, 0.75l, 11%');
+    const sparklingVynoteka = offer(12, 'Zonin Prosecco Cuvee 1821 0,75 L, 11%');
+    const stronger = offer(14, 'Daos Chardonnay 14% 75cl');
+    const weaker = offer(12, 'Daos Chardonnay 0,75 L, 12%');
+
+    expect(groupedOffers([outlet, red, sparkling, stronger, vynoteka, redVynoteka, redSuperAlko, sparklingVynoteka, weaker]))
+      .toEqual([[outlet, vynoteka], [red, redVynoteka, redSuperAlko], [sparkling, sparklingVynoteka], [stronger], [weaker]]);
+  });
+
+  it('matches beer whether or not the shop names the drink, and keeps the can or bottle another listing names', () => {
+    const urquell = offer(10, 'Pilsner Urquell, Alus, 4.4%, 0.5L');
+    const urquellSuperAlko = offer(14, 'Pilsner Urquell  4,4% 50cl');
+    const urquellBottle = offer(14, 'Pilsner Urquell 4,4% 50cl Pud.');
+    const guinness = offer(12, 'Guinness Draught 0,44 L, 4.2%');
+    const guinnessSuperAlko = offer(14, 'Guinness Draught 4,1% 44cl');
+    const jever = offer(10, 'Jever Pilsener, Alus, 4.9%, 0.5L');
+    const jeverSuperAlko = offer(14, 'Jever Pilsner 4,9% 50cl');
+    const multipack = offer(12, 'Valmiermuiža Gaišais 4*0,5 L, 5.2%');
+    const multipackSuperAlko = offer(14, 'Valmiermuiža Gaišais 5.2% 4 x 50cl');
+
+    expect(groupedOffers([urquell, guinness, jever, multipack, urquellSuperAlko, urquellBottle, guinnessSuperAlko,
+      jeverSuperAlko, multipackSuperAlko]))
+      .toEqual([[urquell, urquellSuperAlko], [guinness, guinnessSuperAlko], [jever, jeverSuperAlko],
+        [multipack, multipackSuperAlko], [urquellBottle]]);
+  });
+
+  it('reads brandy stars, a rounded spirit strength, liqueur endings and whisky malt wording', () => {
+    const metaxa = offer(13, 'Alk.dz. Metaxa 5 zv. 38%, 0.7l, 38%');
+    const metaxaSuperAlko = offer(14, 'Metaxa 5* 38% 70cl');
+    const nemiroff = offer(10, 'Nemiroff Wild Cranberry De Luxe, Degvīns, 37.5%, 0.7L');
+    const nemiroffVynoteka = offer(12, 'Nemiroff Wild Cranberry De Luxe 0,7 L, 38%');
+    const rhubarb = offer(13, 'Liķieris Koskenkorva Rabarberu 21%, 0.5l, 21%');
+    const rhubarbSuperAlko = offer(14, 'Koskenkorva Rabarbers 21% 50cl');
+    const malt = offer(10, 'Glenfiddich 12YO, Viskijs, 40%, 0.7L');
+    const maltSuperAlko = offer(14, 'Glenfiddich 12YO Single Malt 40% 70cl');
+    const scotch = offer(13, 'Viskijs Back to Black Scotch Whiskey 40%, 0.7l, 40%');
+    const scotchSuperAlko = offer(14, 'Back to Black Blended Scotch 40% 70cl');
+    const irish = offer(14, 'Back to Black Irish Whiskey 40% 70cl');
+
+    expect(groupedOffers([metaxa, nemiroff, rhubarb, malt, scotch, metaxaSuperAlko, nemiroffVynoteka, rhubarbSuperAlko,
+      maltSuperAlko, scotchSuperAlko, irish]))
+      .toEqual([[metaxa, metaxaSuperAlko], [nemiroff, nemiroffVynoteka], [rhubarb, rhubarbSuperAlko],
+        [malt, maltSuperAlko], [scotch, scotchSuperAlko], [irish]]);
+  });
 });

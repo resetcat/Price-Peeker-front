@@ -656,7 +656,7 @@ export class ProductMatcherService {
     'sula', 'sviests', 'tumsa', 'uht', 'vafelu', 'vanilas', 'viskijs',
   ]);
 
-  private readonly alcoholStrength = /(?<!\S)(\d+(?:\.\d+)?)%(?!\s+(?:(?:de\s+)?agave[sn]?|malt|iesala)\b)(?=\s|$)/g;
+  private readonly alcoholStrength = /(?<!\S)(\d+(?:\.\d+)?)%(?!\s+(?:(?:de\s+)?agave[sn]?|malt|iesala|straight|rye|grain)\b)(?=\s|$)/g;
 
   private readonly drinkTypes: readonly (readonly [RegExp, string])[] = [
     [/\b(?:alk )?kokt(?:eil(?:is|i)?)?\b|\bcocktails?\b/g, 'cocktail'],
@@ -667,27 +667,34 @@ export class ProductMatcherService {
     [/\b(?:tekil[ae]|tequila)\b/g, 'tequila'],
     [/\b(?:brendij[si]|brandy)\b/g, 'brandy'],
     [/\b(?:konjak[si]|cognac)\b(?!\s+cask\b)/g, 'cognac'],
-    [/\b(?:likier(?:is|i)|liqueur)\b/g, 'liqueur'],
+    [/\b(?:likier(?:is|i)|liqueur|liquore)\b/g, 'liqueur'],
     [/\b(?:vermut[si]|vermouth)\b/g, 'vermouth'],
     [/\b(?:aperitiv[si]|aperitif)\b/g, 'aperitif'],
-    [/(?<!(?:fine|grande|petite)\s)\b(?:sampanietis|champagne)\b/g, 'champagne'],
-    [/\b(?:dzirkst(?:osais)? vins|dzirkstvins|sparkling wine)\b/g, 'sparkling wine'],
-    [/\b(?:baltais vins|baltvins|white wine)\b/g, 'white wine'],
-    [/\b(?:sarkanais vins|sarkanvins|red wine)\b/g, 'red wine'],
-    [/\b(?:roza vins|sartvins|rose wine)\b/g, 'rose wine'],
+    [/(?<!(?:fine|grande|petite)\s)\b(?:sampanietis|samp|champagne)\b/g, 'champagne'],
+    // Wine Outlet abbreviates: "Dzirkst.vīns", "Dz.vīns", "Baltv.", "B.v.", "Sarkanv.", "Sark.v.", "S.v.", "Rozā v.".
+    [/\b(?:dzirkst(?:osais)? vins|dz vins|dzirkstvins|sparkling wine)\b/g, 'sparkling wine'],
+    [/^b v\b|\b(?:baltais vins|baltvins|baltv|white wine|weisswein)\b/g, 'white wine'],
+    [/^s v\b|\b(?:sarkanais vins|sarkanvins|sakranvins|sarkanv|sark v|red wine|rotwein)\b/g, 'red wine'],
+    [/\b(?:roza vins|rozavins|roza v|sartvins|rose wine)\b/g, 'rose wine'],
     [/\b(?:sidrs|cider)\b/g, 'cider'],
     [/\b(?:alus|beer)\b/g, 'beer'],
   ];
 
+  private readonly spiritTypes = new Set(['whisky', 'vodka', 'gin', 'rum', 'tequila', 'brandy', 'cognac']);
+
   private readonly alcoholPackaging: readonly (readonly [RegExp, string])[] = [
     [/\b(?:skard(?:a|ene)?|can|(?:aluminija )?bundza)\b/g, 'tin'],
-    [/\b(?:stikla pud(?:ele)?|stikls|pud(?:ele)?)\b/g, 'glass'],
+    [/\b(?:stikla pud(?:ele)?|stikls|pud(?:ele)?|bot)\b/g, 'glass'],
     [/\bpet\b/g, 'pet'],
+    [/\bblaske\b/g, 'flask'],
   ];
 
-  private readonly alcoholGiftBox = /\b(?:ar |with )?(?:(papira|metala|koka)\s+)?(?:(?:davanu )?kast(?:e|i|ite)|gift ?box|gb)\b/g;
+  // A gift box, box ("kārbā") or tube ("tūbā", "ar tūbu").
+  private readonly alcoholGiftBox = /\b(?:ar |with )?(?:(papira|metala|koka|plastmasas)\s+)?(?:(?:davanu )?kast(?:e|i|ite)|gift ?box|hard box|box|karb(?:a|e|as)?|tub(?:a|u|e)|gb)\b/g;
 
   private readonly alcoholNameAliases: readonly (readonly [RegExp, string])[] = [
+    // "The Balvenie Doublewood" / "Balvenie Doublewood" ("The Standard" keeps its article).
+    [/^the (?=\S+ \S)/, ''],
     [/^(?:gaz vinu (?:sat|satur) dz )?cosmo(?:politan)? diva\b/, 'cosmopolitan diva'],
     [/^(cosmopolitan diva\b.*) dzirkstoss dzeri(?:ens)?$/, '$1'],
     [/^(escanza (?:secco|rose)) vina dzeriens$/, '$1'],
@@ -699,7 +706,7 @@ export class ProductMatcherService {
     [/\bsuven(?:irs|iri)\b/g, ' '],
     [/\bd o c g\b/g, 'docg'],
     [/\bd o c\b/g, 'doc'],
-    [/\b(\d+) (?:y|y o|years? old|gadi|gadus|anos)\b/g, '$1 yo'],
+    [/\b(\d+) (?:y o|y|years? old|gadi|gadus|anos)\b/g, '$1 yo'],
     [/\b(\d+) (?:glass(?:es)?|glazes?|gl)\b/g, '$1glazes'],
     [/\bv s o p\b/g, 'vsop'],
     [/\bv s\b/g, 'vs'],
@@ -734,6 +741,119 @@ export class ProductMatcherService {
     [/^abavas abols ar greipfrutu$/, 'abavas ziemelu abols ar greipfrutu'],
     [/^abavas ziemelu abolu (?:un )?greipf(?:rutu)?$/, 'abavas ziemelu abols ar greipfrutu'],
     [/^hartwall original long drink gin orange$/, 'hartwall original long drink orange'],
+    // Tequila: a 100% agave tequila is made from blue agave, and shops say it or not.
+    [/\b100% (?:de )?agave(?: azul)?\b/g, ' '],
+    // Gin.
+    [/\bhedonya london dry xx (green|blue)\b/g, 'hedonya $1 london dry'],
+    [/^strange luve london pink$/, 'strange luve london dry pink'],
+    [/^gordons (?:premium |london dry )?pink$/, 'gordons pink'],
+    [/^gordons passionfruit$/, 'gordons tropical passionfruit'],
+    [/\bquince\b/g, 'cidonija'],
+    // Cognac and brandy: "Very Special", stars, "Saint Remy Authentic", "Askaneli 8yo Aged".
+    [/^remy martin xo excellence$/, 'remy martin xo'],
+    [/\bvery special\b/g, 'vs'],
+    [/\b(\d+) (?:zv|zvaigznes|zvaigznu)\b/g, '$1 zv'],
+    [/^ararat (\d) yo$/, 'ararat $1 zv'],
+    [/^saint remy authentic\b/, 'saint remy'],
+    [/\b(\d+ yo) aged\b|\baged (\d+ yo)\b/g, '$1$2'],
+    [/\bhonney\b/g, 'honey'],
+    // Cognac grades already say Fine Champagne ("De Luze VSOP Fine Champagne" / "De Luze VSOP").
+    [/(?<!\b(?:grande|petite) )\b(?:fine )?champ(?:agne)?\b(?=.*\b(?:vs|vsop|xo)\b)|(?<=\b(?:vs|vsop|xo)\b.*)(?<!\b(?:grande|petite) )\b(?:fine )?champ(?:agne)?\b/g, ' '],
+    // Rum: Plantation is now Planteray, and shops word its lines differently.
+    [/\bplantation\b/g, 'planteray'],
+    [/^artisanal (?=planteray\b)/, ''],
+    [/^planteray (?:double aged )?original dark(?: double aged)?$/, 'planteray original dark'],
+    [/^(?=.*\bplanteray\b)(?=.*\breserv)(?:(?:planteray|barbados|grande?|reserv[ae]|5|yo|years?)(?: |$))+$/, 'planteray grande reserve'],
+    [/^diplomatico reserva excl\p{L}*$/u, 'diplomatico reserva exclusiva'],
+    [/^captain morgan black label$/, 'captain morgan black'],
+    [/^flor de cana (\d+) (?!yo\b)/, 'flor de cana $1 yo '],
+    [/^(?=.*\bzacapa\b)(?=.*\breserva\b)(?:(?:ron|zacapa|centenario|sistema|solera|23|yo|gran|grand|reserva)(?: |$))+$/, 'zacapa 23 solera gran reserva'],
+    [/\bkokosriekstu\b/g, 'coconut'],
+    // Cider and cocktails: "Fizz Strawbery", "Fizz Pear Taste", "Zelta C!DER", "Jack Daniel's and Coca-Cola",
+    // "Cēsu G&Grapefruit", "Porn Star", "GARAGE H", "Jim Beam White".
+    [/\bstrawbery\b/g, 'strawberry'],
+    [/\bhenry weston\b/g, 'henry westons'],
+    [/\b(fizz \p{L}+) taste\b/gu, '$1'],
+    [/\bc der\b/g, ' '],
+    [/\band\b/g, ' '],
+    [/\bg (?=grapefruit\b)/g, 'gin '],
+    [/\bporn star\b/g, 'pornstar'],
+    [/\b(?:gazets|alkoholiskais)\b/g, ' '],
+    [/\bjim beam white\b/g, 'jim beam'],
+    [/\blingoberry\b/g, 'lingonberry'],
+    [/\bgarage h\b/g, 'garage hard'],
+    // Beer: "Pilsener", "Spaten Muncher Hell", "Velkopopovicky Kozel", "Pint Can".
+    [/\bpilsener\b/g, 'pilsner'],
+    [/^spaten munch(?:er|ner|en)(?: hell)?$/, 'spaten munchen hell'],
+    [/^naburgs gaisais brangais$/, 'naburgs brangais'],
+    [/\bvelkopopovicky (?=kozel\b)/g, ''],
+    [/^bruzis manufaktura (?=lutausis\b)/, ''],
+    [/^piebalgas gaujas$/, 'piebalgas gaujas gaisais'],
+    [/^tuborg original green$/, 'tuborg green'],
+    [/^schofferhofer juicy\b/, 'schofferhofer'],
+    [/^estrella barcelona$/, 'estrella damm barcelona'],
+    [/^ilguciema kraft porter$/, 'ilguciema porter'],
+    [/\bpint\b/g, ' '],
+    [/\bgreipfrutu\b/g, 'grapefruit'],
+    // Liqueurs: "Perfekt Pour", "Ice Cream" / "Icecream", "ar tiramisu garšu", "Tatratea ... Tea Liqueur".
+    [/\bperfekt pour\b/g, 'perfect pour'],
+    [/\bice cream\b/g, 'icecream'],
+    [/\bar (\p{L}+) garsu\b/gu, '$1'],
+    [/^tatratea (.+?)(?: white)? tea$/, 'tatratea $1'],
+    [/^amaretto venice originale$/, 'amaretto venice'],
+    [/^koskenkorva minttu original$/, 'koskenkorva minttu'],
+    [/^malibu ruma$/, 'malibu'],
+    [/^baileys (?:original )?irish cream$/, 'baileys'],
+    // Whisky: an aged malt is a malt whether or not the shop says "Single Malt" ("Old Pulteney 15YO"),
+    // "Blended Scotch", "81 Proof", "J.Walker", "Black Label 12YO", "Isle of Skye 10YO", "Sherry C.".
+    [/(?<!\bblended )\b(?:single )?malt\b(?=.*\b\d+ yo\b)|(?<=\b\d+ yo\b.*)(?<!\bblended )\b(?:single )?malt\b/g, ' '],
+    [/\bblended\b(?! malt\b)/g, ' '],
+    [/\b(\d+) proof\b/g, '$1'],
+    [/\bmini\b/g, ' '],
+    [/\bj walker\b/g, 'johnnie walker'],
+    [/^johnnie walker black label 12 yo$/, 'johnnie walker black label'],
+    [/^talisker isle (?:of skye )?(?=10 yo$)/, 'talisker '],
+    [/\bbourbon sherry c\b/g, 'bourbon sherry cask'],
+    [/^grants dessert$/, 'grants winter dessert'],
+    [/^scottish leader original$/, 'scottish leader'],
+    [/^mackmyra series\b/, 'mackmyra'],
+    [/^black velvet canadian\b/, 'black velvet'],
+    [/(?<!\S)100% (?=(?:straight|rye|grain)\b)/g, ''],
+    [/^teeling irish small batch$/, 'teeling small batch'],
+    [/^sexton single malt irish$/, 'sexton single malt'],
+    [/^william peel finest scotch$/, 'william peel finest'],
+    [/^glen angel (?:blended )?scotch$/, 'glen angel'],
+    // Vodka: transliterations ("Arsenitch" / "Arsenič", "Mernaya" / "Mernaja") and a glass in the box.
+    [/\barsenitch\b/g, 'arsenic'],
+    [/\bblack currant\b/g, 'blackcurrant'],
+    [/\bmernaya\b/g, 'mernaja'],
+    [/\bpeper\b/g, 'pepper'],
+    [/ (?:gl|glaze)$/, ' 1glazes'],
+    [/^smirnoff (?:no 21 )?red(?: label)?$/, 'smirnoff red'],
+    [/^belvedere$/, 'belvedere pure'],
+    [/^stoli premium$/, 'stoli'],
+    [/^citylife regular$/, 'citylife'],
+    // Wine: appellation marks only some shops print, abbreviated grapes and producers' short names.
+    [/\b(?:doc|docg|doca|igt|igp|aoc|aop|dop)\b/g, ' '],
+    [/\briseva\b/g, 'riserva'],
+    [/\bcab sauv\b/g, 'cabernet sauvignon'],
+    [/\bsem dry\b/g, 'semi dry'],
+    [/\bsun day\b/g, 'sunday'],
+    [/^chill out australia\b/, 'chill out'],
+    [/^carlo rossi california\b/, 'carlo rossi'],
+    [/^(?:e )?guigal cotes du rhone(?: rouge)?$/, 'guigal cotes du rhone'],
+    [/^vigneti del salento\b/, 'vigneti salento'],
+    [/^teliani valley\b/, 'teliani'],
+    [/\bamarone (?:della )?valpolicella\b/g, 'amarone'],
+    [/^campo viejo (?:cava )?brut(?: reserva)?$/, 'campo viejo cava brut reserva'],
+    [/^moet chandon imperial\b/, 'moet chandon brut imperial'],
+    [/^(piper heidsieck rose sauvage) brut$/, '$1'],
+    [/\bcatarratto\b/g, 'cataratto'],
+    [/\bsemillion\b/g, 'semillon'],
+    [/\bsemiseco\b/g, 'semi seco'],
+    [/^jacobs creek classic\b/, 'jacobs creek'],
+    [/^rioja (?=el coto\b)/, ''],
+    [/^grand noir\b/, 'le grand noir'],
   ];
 
   private readonly alcoholDescriptiveWords = new Set([
@@ -908,8 +1028,11 @@ export class ProductMatcherService {
     }
 
     const spirit = isShopOfType(product.id, 'spirit');
-    // Alcohol shops use uppercase GB for gift box, including after an age ("Torres 10 GB").
-    const sourceTitle = spirit ? product.name.replace(/\bGB\b/g, 'giftbox') : product.name;
+    // Alcohol shops use uppercase GB for gift box, including after an age ("Torres 10 GB"),
+    // and stars for brandy grades ("Metaxa 5*" / "Metaxa 5 zv.", not a multipack "4*0,5 L").
+    const sourceTitle = spirit
+      ? product.name.replace(/\bGB\b/g, 'giftbox').replace(/(\d)\s*\*+(?!\s*\d+(?:[.,]\d+)?\s*(?:l|ml|cl)\b)/gi, '$1 zv ')
+      : product.name;
     const title = sourceTitle
       // Apostrophes come in many forms ("Daniel's", "Daniel’s", "Daniel´s", "Daniel‘s").
       // Drop them before NFKD, which would turn the acute accent ´ into a space.
@@ -1356,15 +1479,33 @@ export class ProductMatcherService {
     if (/\b(?:long drink|gin (?:ar |un |and )?tonic)\b/.test(name)) {
       types.add('cocktail');
     }
+    let flavourOnly = false;
     for (const [pattern, type] of this.drinkTypes) {
       // In a cocktail name, a spirit such as gin can identify the recipe.
-      if (types.has('cocktail') && type !== 'cocktail') {
+      if (types.has('cocktail') && !flavourOnly && type !== 'cocktail') {
+        continue;
+      }
+      // A spirit named in a light drink is its flavour: "MIX ORIGINAL Gin & Mango 4%".
+      if (strength < 15 && this.spiritTypes.has(type)) {
+        if (name.search(pattern) >= 0 && !types.has('cocktail')) {
+          types.add('cocktail');
+          flavourOnly = true;
+        }
         continue;
       }
       name = name.replace(pattern, () => {
         types.add(type);
         return ' ';
       });
+    }
+    // "Salitos Tequila alus": a named beer or cider with a spirit flavour is that beer or cider.
+    if (flavourOnly && types.size > 1) {
+      types.delete('cocktail');
+    }
+    // "Liķieris Shanky's Whip Black Whiskey", "Cherry Vodka Liqueur": a liqueur made with a spirit.
+    if (types.size === 2 && types.has('liqueur') && [...types].some((type) => this.spiritTypes.has(type))) {
+      types.clear();
+      types.add('liqueur');
     }
     const packages = new Set<string>();
     for (const [pattern, format] of this.alcoholPackaging) {
@@ -1744,6 +1885,9 @@ export class ProductMatcherService {
     let detailsAgree = true;
     let minimumSize = 0;
     let maximumSize = Infinity;
+    // Some shops always name the drink ("Pilsner Urquell, Alus") and others never do, so the
+    // drink type separates offers only when two of them name different ones.
+    const drinkTypes = new Set(bucket.map(({ variant }) => variant.drinkType).filter((type) => type !== undefined));
     for (const candidate of bucket) {
       if (candidate.sizeRange) {
         minimumSize = Math.max(minimumSize, candidate.sizeRange.minimum);
@@ -1757,7 +1901,10 @@ export class ProductMatcherService {
         }
         knownDetails.set(attribute, value);
       }
-      const key = JSON.stringify([details, candidate.sizeRange]);
+      const key = JSON.stringify([
+        details.filter(([attribute]) => attribute !== 'drinkType' || drinkTypes.size > 1),
+        candidate.sizeRange,
+      ]);
       const sameVariant = byVariant.get(key) ?? [];
       sameVariant.push(candidate);
       byVariant.set(key, sameVariant);
@@ -1810,7 +1957,7 @@ export class ProductMatcherService {
     // detail pairs with the one that has it.
     const inShop = (candidate: ProductMatchCandidate, shop: number) => {
       const all = similar.get(candidate)!.filter((other) => other.product.id === shop);
-      const same = all.filter((other) => this.sameDetails(candidate, other));
+      const same = all.filter((other) => this.sameDetails(candidate, other, true));
       return all.length > 1 && same.length === 1 ? same : all;
     };
     const unmatched = () => bucket.filter((candidate) => !matches.has(candidate.product));
@@ -1867,12 +2014,22 @@ export class ProductMatcherService {
       if (a.strength === undefined || b.strength === undefined) {
         return false;
       }
-      // Shops round wine to the half percent and beer to a few tenths.
+      // Shops round wine to the half percent and beer to a few tenths. A light drink that neither
+      // shop names (beer or wine: "Guinness Draught 4,1%" / "4.2%") gets the same rounding.
       const type = a.variant.drinkType ?? b.variant.drinkType;
       const wine = type === 'champagne' || type?.endsWith(' wine');
-      const tolerance = wine || type === 'beer'
-        ? (Math.min(a.strength, b.strength) >= 8 ? 0.5 : 0.3)
-        : 0;
+      const light = a.kind === 'alcohol' && type === undefined && Math.max(a.strength, b.strength) < 15;
+      // A spirit at 37.5% is sometimes listed rounded to 38%.
+      const rounded = a.kind === 'alcohol' && Math.min(a.strength, b.strength) >= 15
+        && Math.round(a.strength) === Math.round(b.strength) && [a.strength, b.strength].some(Number.isInteger)
+        && [a.strength, b.strength].some((strength) => strength % 1 === 0.5);
+      // Wine may also be listed at another vintage's strength ("Frontera Cabernet Sauvignon 12%" / "13%").
+      const [weaker, stronger] = [Math.min(a.strength, b.strength), Math.max(a.strength, b.strength)];
+      const tolerance = wine || light
+        ? (weaker >= 8 ? 1 : stronger >= 8 ? 0.5 : 0.3)
+        : type === 'beer' || type === 'cider'
+          ? (weaker >= 8 ? 0.5 : 0.3)
+          : rounded ? 0.5 : 0;
       if (Math.abs(a.strength - b.strength) > tolerance + 1e-9) {
         return false;
       }
@@ -1881,7 +2038,8 @@ export class ProductMatcherService {
       return false;
     }
     if (a.kind !== 'product') {
-      return this.sameNameWords(a.tokens, b.tokens, a.kind === 'pharmacy');
+      // Alcohol flavours take Latvian endings too: "Koskenkorva Rabarberu" / "Rabarbers".
+      return this.sameNameWords(a.tokens, b.tokens, a.kind === 'pharmacy', a.kind === 'alcohol');
     }
     if (this.sameNameWords(this.comparableWords(a.tokens, true), this.comparableWords(b.tokens, true), false, true)) {
       return true;
@@ -1923,9 +2081,12 @@ export class ProductMatcherService {
     return [rest, described];
   }
 
-  private sameDetails(a: ProductMatchCandidate, b: ProductMatchCandidate): boolean {
+  /** With `namedDrink`, a drink type only one of the two listings names does not count. */
+  private sameDetails(a: ProductMatchCandidate, b: ProductMatchCandidate, namedDrink = false): boolean {
+    const unnamed = namedDrink && (a.variant.drinkType === undefined || b.variant.drinkType === undefined);
     const details = (candidate: ProductMatchCandidate) => JSON.stringify(Object.entries(candidate.variant)
-      .filter(([, value]) => value !== undefined).sort(([x], [y]) => x.localeCompare(y)));
+      .filter(([attribute, value]) => value !== undefined && !(unnamed && attribute === 'drinkType'))
+      .sort(([x], [y]) => x.localeCompare(y)));
     return details(a) === details(b);
   }
 

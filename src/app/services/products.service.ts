@@ -119,6 +119,19 @@ export class ProductsService {
     return (product.id === 1 || product.id === 2) && !!product.productCode;
   }
 
+  productPageUrl({ id, productCode }: ProductDto): string | null {
+    if (!productCode) {
+      return null;
+    }
+    if (id === 1 && /^\d{1,20}$/.test(productCode)) {
+      return `${environment.apiUrl}/products/rimi/${productCode}`;
+    }
+    if (id === 2 && /^[a-z0-9-]{1,200}$/i.test(productCode)) {
+      return `${environment.apiUrl}/products/barbora/${productCode.toLowerCase()}`;
+    }
+    return null;
+  }
+
   urlFixForSnV(data: ProductDto[]) {
     data = data.map((product) => {
       if (product.id === 10) {

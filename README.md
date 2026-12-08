@@ -6,6 +6,12 @@ docker build -t price-front .
 
 docker run -p 80:80 price-front
 
+## Product pages
+
+Rimi and Barbora product titles link to shareable pages with the shop's price and nutrition when available. Grouped cards provide one link per supported shop. The backend renders the page and its JSON-LD in the initial response.
+
+With the local backend running, open a product such as [Rimi sēklu tostermaize](http://localhost:3080/products/rimi/948041). The production frontend uses the same routes through its existing `/api` prefix.
+
 ## Experimental product grouping
 
 On a grocery, alcohol or pharmacy search or category page, turn on **Group matching products (beta)** to see possible matches in the current results. Each group shows the original shop listings and prices. Select a listing to open its details. The switch starts off on first use and remembers your choice across groceries, alcohol and pharmacy in this browser.

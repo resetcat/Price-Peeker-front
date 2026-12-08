@@ -135,6 +135,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.dialog.open(NotificationModalComponent, { data: item });
   }
 
+  productPageUrl(product: ProductDto): string | null {
+    return this.productService.productPageUrl(product);
+  }
+
   openTelegramInstructions() {
     this.dialog.open(TelegramInsctructionComponent);
   }

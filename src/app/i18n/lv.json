@@ -86,6 +86,7 @@
   },
   "product": {
     "details": "{{name}} — sīkāk",
+    "page": "Produkta lapa",
     "follow": "Sekot cenai",
     "following": "Tu seko šīs preces cenai",
     "loginToFollow": "Ienāc, lai sekotu cenai",

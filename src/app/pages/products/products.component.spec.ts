@@ -2,6 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppModule } from '../../app.module';
 import { ProductsService } from '../../services/products.service';
+import { environment } from 'src/environments/environment';
 
 import { ProductsComponent } from './products.component';
 
@@ -52,6 +53,42 @@ describe('ProductsComponent', () => {
     fixture.destroy();
     fixture = TestBed.createComponent(ProductsComponent);
     expect(fixture.componentInstance.groupMatchingProducts).toBeFalse();
+  });
+
+  it('links supported product titles and grouped offers to their individual pages', () => {
+    const rimi = {
+      id: 1,
+      name: 'Makaroni Dobele Fusilli 500g',
+      imgURL: '',
+      productCode: '123456',
+      originalPrice: 1.29,
+      pricePerUnit: '',
+    };
+    const barbora = {
+      ...rimi,
+      id: 2,
+      productCode: 'makaroni-dobele-fusilli-500-g',
+    };
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(ProductsService).getProducts('fusilli', [1, 2]);
+    http.expectOne((request) => request.url.endsWith('/grocery'))
+      .flush([rimi, barbora]);
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const expected = [
+      `${environment.apiUrl}/products/rimi/123456`,
+      `${environment.apiUrl}/products/barbora/makaroni-dobele-fusilli-500-g`,
+    ];
+    expect(Array.from(page.querySelectorAll('article h3 a'), (link) => link.getAttribute('href')))
+      .toEqual(expected);
+
+    component.setProductGrouping(true);
+    fixture.detectChanges();
+
+    expect(component.matchedGroupCount).toBe(1);
+    expect(Array.from(page.querySelectorAll('article li a'), (link) => link.getAttribute('href')))
+      .toEqual(expected);
   });
 
   it('groups alcohol search results with the shared switch and shows each unit price', () => {

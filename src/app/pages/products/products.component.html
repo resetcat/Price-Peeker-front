@@ -206,7 +206,13 @@
                 class="line-clamp-2 min-h-[40px] text-[13px] font-semibold leading-5 sm:text-sm"
                 [class.text-muted]="!product.originalPrice"
               >
-                {{ product.name }}
+                @if (offers.length === 1 && productPageUrl(product); as url) {
+                  <a [href]="url" class="underline decoration-line underline-offset-2 hover:text-link">
+                    {{ product.name }}
+                  </a>
+                } @else {
+                  {{ product.name }}
+                }
               </h3>
               @if (offers.length > 1) {
                 <ul class="mt-auto divide-y divide-line border-t border-line">
@@ -263,6 +269,13 @@
                           }
                         </span>
                       </button>
+                      @if (productPageUrl(offer); as url) {
+                        <a
+                          [href]="url"
+                          class="mb-1 inline-block rounded px-1 text-[11px] text-link underline underline-offset-2"
+                          [attr.aria-label]="'product.details' | translate: { name: offer.name }"
+                        >{{ 'product.page' | translate }}</a>
+                      }
                     </li>
                   }
                 </ul>

@@ -84,6 +84,7 @@
   },
   "product": {
     "details": "{{name}} — details",
+    "page": "Product page",
     "follow": "Follow price",
     "following": "You're following this price",
     "loginToFollow": "Log in to follow the price",

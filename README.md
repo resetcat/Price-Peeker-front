@@ -12,6 +12,8 @@ Rimi and Barbora product titles link to shareable pages with the shop's price an
 
 With the local backend running, open a product such as [Rimi sēklu tostermaize](http://localhost:3080/products/rimi/948041). The production frontend uses the same routes through its existing `/api` prefix.
 
+The backend serves the grocery price index and sitemap on port 3080 during local development. [Grocery price index](http://localhost:3080/cenas) · [Sitemap](http://localhost:3080/sitemap.xml)
+
 ## Experimental product grouping
 
 On a grocery, alcohol or pharmacy search or category page, turn on **Group matching products (beta)** to see possible matches in the current results. Each group shows the original shop listings and prices. Select a listing to open its details. The switch starts off on first use and remembers your choice across groceries, alcohol and pharmacy in this browser.

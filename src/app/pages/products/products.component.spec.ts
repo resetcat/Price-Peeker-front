@@ -91,6 +91,27 @@ describe('ProductsComponent', () => {
       .toEqual(expected);
   });
 
+  it('renders pagination links and keeps the sitemap index out of the category menu', () => {
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(ProductsService).getCategory(22, 2, 'Makaroni');
+    http.expectOne(`${environment.apiUrl}/category?id=22&page=2`).flush([{
+      id: 1,
+      name: 'Makaroni Dobele Fusilli 500g',
+      imgURL: '',
+      originalPrice: 1.29,
+      pricePerUnit: '',
+      productCode: '161758',
+    }]);
+    component.categoryPage = 2;
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const pagination = page.querySelector('[aria-current="page"]')?.parentElement;
+    expect(Array.from(pagination?.querySelectorAll('a') ?? [], (link) => link.getAttribute('href')))
+      .toEqual(['/?category=22', '/?category=22&page=3']);
+    expect(page.querySelector(`app-category-nav a[href="${environment.apiUrl}/cenas"]`)).toBeNull();
+  });
+
   it('groups alcohol search results with the shared switch and shows each unit price', () => {
     const spiritsAndWine = { id: 10, name: 'Bacardi Carta Blanca, Rums, 37.5%, 1L', imgURL: '', originalPrice: 18.99, pricePerUnit: '18.99€/l' };
     const vynoteka = { id: 12, name: 'Bacardi Superior Blanco 1 L, 37.5%', imgURL: '', originalPrice: 18.49, pricePerUnit: '18.49€/l' };

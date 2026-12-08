@@ -362,29 +362,36 @@
     }
 
     <!-- Category pages -->
-    @if ((categoryId$ | async) && !(loading$ | async) && defaultProducts.length > 0) {
+    @if (!(loading$ | async) && defaultProducts.length > 0 && (categoryId$ | async); as categoryId) {
       <nav
         class="flex items-center justify-center gap-2 pt-2"
         [attr.aria-label]="'results.pages' | translate"
       >
-        <button
-          type="button"
-          class="pp-outline-btn"
-          [disabled]="categoryPage <= 1"
-          (click)="previousePage()"
-        >
-          <app-icon name="arrow-left" class="h-4 w-4"></app-icon>
-          {{ 'results.prev' | translate }}
-        </button>
+        @if (categoryPage > 1) {
+          <a
+            class="pp-outline-btn"
+            routerLink="/"
+            [queryParams]="categoryPageParams(categoryId, categoryPage - 1)"
+            (click)="scrollToResults($event)"
+          >
+            <app-icon name="arrow-left" class="h-4 w-4"></app-icon>
+            {{ 'results.prev' | translate }}
+          </a>
+        }
         <span
           class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full bg-base-content px-3 font-bold text-base-200"
           aria-current="page"
           >{{ categoryPage }}</span
         >
-        <button type="button" class="pp-outline-btn" (click)="nextPage()">
+        <a
+          class="pp-outline-btn"
+          routerLink="/"
+          [queryParams]="categoryPageParams(categoryId, categoryPage + 1)"
+          (click)="scrollToResults($event)"
+        >
           {{ 'results.next' | translate }}
           <app-icon name="arrow-right" class="h-4 w-4"></app-icon>
-        </button>
+        </a>
       </nav>
     }
   </section>

@@ -143,13 +143,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.dialog.open(TelegramInsctructionComponent);
   }
 
-  nextPage() {
-    this.goToPage(this.categoryPage + 1);
+  categoryPageParams(categoryId: number, page: number): Params {
+    return categoryParams(
+      categoryId,
+      page,
+      parseShopType(this.route.snapshot.queryParamMap.get(PARAM.type))
+    );
   }
 
-  previousePage() {
-    if (this.categoryPage > 1) {
-      this.goToPage(this.categoryPage - 1);
+  scrollToResults(event: MouseEvent): void {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
@@ -289,22 +293,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
-  }
-
-  private goToPage(page: number) {
-    const categoryId = Number(this.route.snapshot.queryParamMap.get(PARAM.category));
-    if (!categoryId) {
-      return;
-    }
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: categoryParams(
-        categoryId,
-        page,
-        parseShopType(this.route.snapshot.queryParamMap.get(PARAM.type))
-      ),
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   applyView(): void {
